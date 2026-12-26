@@ -61,9 +61,9 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:5;back
 body.playing #top,body.playing #playTri{opacity:0;pointer-events:none}
 body.playing #top{height:0;padding:0;overflow:hidden}
 body.playing #intro{display:block;opacity:1;transform:none}
-#player{position:fixed;left:50%;transform:translateX(-50%);width:min(448px,calc(100vw - 24px));bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;display:none}
-body.playing #player{display:block}
-#player{background:#282828;border-radius:12px;overflow:hidden}#player iframe{width:100%;height:152px;border:0;border-radius:12px;display:block}
+#player{position:fixed;left:50%;transform:translate(-50%,16px);width:min(448px,calc(100vw - 24px));height:152px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s,visibility .35s}
+body.playing #player{visibility:visible;opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#player{background:#282828;border-radius:12px;overflow:hidden}#player .slot{position:absolute;inset:0;visibility:hidden}#player .slot.on{visibility:visible}#player iframe{width:100%;height:152px;border:0;border-radius:12px;display:block}
 </style></head><body>
 <div id="splash">
  <div class="splash-top"><div class="tuning" id="tuning">正在调频…</div><div class="ruler-mini" id="mini"></div></div>
@@ -107,7 +107,7 @@ const magnetize=p=>{const u=(p+.5)*2;return (u-.9*Math.sin(2*Math.PI*u)/(2*Math.
 const centerMagnet=p=>{const c=Math.round(Math.max(0,Math.min(SONGS.length-1,p))),d=c-p,a=Math.abs(d);return a>=.3?p:p+d*.55*Math.pow(1-a/.3,1.4)};
 SONGS.forEach((s,i)=>{const d=document.createElement("div");d.className="poster";
  const off=((i*47)%97)-48,rot=((i*29)%9)-4;d.dataset.rot=rot;d.dataset.off=off;d.style.animationDuration=(3.6+(i%7)*.55)+"s";d.style.animationDelay=(-(i%11)*.71)+"s";d.innerHTML=`<img class="glow" src="${s.cover}" alt=""><img class="cover" src="${s.cover}" alt="" style="transform:translateY(${off*.5}px) rotate(${rot*1.3}deg)"><div class="cap"><div class="t">${s.title}</div><div class="a">${s.artist}</div><div class="tag">${s.why}</div></div>`;
- d.onclick=()=>{if(Math.abs(moved)<6){if(i===idx)togglePlay();else go(i,true)}};track.appendChild(d)});
+ d.onclick=()=>{if(Math.abs(moved)<6){if(i===idx&&playing)togglePlay();else startPlay(i)}};track.appendChild(d)});
 const posters=[...track.children];const covers=posters.map(p=>p.querySelector('.cover'));
 for(let i=0;i<49;i++){const t=document.createElement("i");const h=i%12===0?11:i%6===0?9:i%2===0?7:5.5;t.dataset.h=h;t.style.height=h+"px";$("ticks").appendChild(t)}
 const ticks=[...$("ticks").children];
@@ -150,7 +150,7 @@ function render(){
   t.style.opacity=(.2+boost*.8*waveAmp).toFixed(3)});
 }
 function go(i,announce){nowMode=false;needleTarget=nearestTickPos(i);idx=Math.max(0,Math.min(SONGS.length-1,i));target=idx;if(announce)showBubble();
- if(playing)loadSong(idx)}
+ if(playing)loadSong(idx);else schedulePreload()}
 let target=0;
 let lastFrame=performance.now();
 function loop(now){const dt=Math.min(32,now-lastFrame||16);lastFrame=now;
@@ -174,7 +174,7 @@ stage.addEventListener("pointermove",e=>{if(!dragging)return;moved=e.clientX-sta
  const ni=Math.round(Math.max(0,Math.min(SONGS.length-1,pos)));
  if(ni!==idx){idx=ni;showBubble();if(playing)$("intro").innerHTML=introHTML(SONGS[idx])}render()});
 function endDrag(){if(!dragging||rDrag)return;dragging=false;
- vel=Math.max(-.38,Math.min(.38,vel));target=Math.round(Math.max(0,Math.min(SONGS.length-1,Math.abs(vel)<.015?pos:pos+vel*7)));needleTarget=nearestTickPos(target);idx=target;showBubble();if(playing)loadSong(idx)}
+ vel=Math.max(-.38,Math.min(.38,vel));target=Math.round(Math.max(0,Math.min(SONGS.length-1,Math.abs(vel)<.015?pos:pos+vel*7)));needleTarget=nearestTickPos(target);idx=target;showBubble();if(playing)loadSong(idx);else schedulePreload()}
 stage.addEventListener("pointerup",endDrag);
 stage.addEventListener("pointercancel",endDrag);
 let rDrag=false;
@@ -189,16 +189,81 @@ function goNow(announce){const m=beijing().mins,exactPos=m/1440*SONGS.length-0.5
 ruler.addEventListener("dblclick",()=>goNow(true));
 function introHTML(s){const dur=s.dur?` · ${Math.floor(s.dur/60)}:${String(Math.round(s.dur%60)).padStart(2,"0")}`:"";
  return `<div class="slot">${s.slotEn}${dur}</div><h2>${s.title}</h2><div class="ar">${s.artist}</div><div class="row"><span class="lab">STYLE</span>${s.style}</div><div class="row"><span class="lab">WHY</span>${s.why}</div>${s.album?`<div class="row"><span class="lab">ALBUM</span>${s.album}</div>`:""}`}
-function loadSong(i){const s=SONGS[i];$("intro").innerHTML=introHTML(s);
- if(controller){controller.loadUri("spotify:track:"+s.id);controller.play()}
- else $("player").innerHTML=`<iframe src="https://open.spotify.com/embed/track/${s.id}?utm_source=generator&theme=0" allow="autoplay;clipboard-write;encrypted-media;fullscreen;picture-in-picture" loading="lazy"></iframe>`}
-function togglePlay(){playing=!playing;document.body.classList.toggle("playing",playing);
- placePlay();if(playing)loadSong(idx);else{if(controller)controller.pause();$("player").innerHTML="";showBubble();setTimeout(placePlay,450)}}
-$("playTri").onclick=togglePlay;
-window.onSpotifyIframeApiReady=api=>{const el=document.createElement("div");$("player").appendChild(el);
- api.createController(el,{uri:"spotify:track:"+SONGS[idx].id,height:152},c=>{controller=c;
-  c.addListener("playback_update",e=>{const{duration,position,isPaused}=e.data;
-   if(duration&&!SONGS[idx].dur){SONGS[idx].dur=duration/1000;if(playing)$("intro").innerHTML=introHTML(SONGS[idx])} if(playing&&duration&&position>duration-600&&!isPaused){let n;do{n=Math.floor(Math.random()*SONGS.length)}while(n===idx);go(n,true)}})})};
+// ---- Spotify playback: 3 preloaded controller slots (prev / current / next) ----
+// Clicking a poster or the triangle calls play() synchronously inside the user
+// gesture. The playing UI is shown first, then the (usually preloaded) player
+// is swapped in, so the card never waits on the network to appear.
+// Note: full-track playback still needs Spotify Premium in this browser;
+// free / logged-out embeds only play a 30s preview. Code cannot change that.
+let apiRef=null,slots=[],activeSlot=null,pendingPlayIdx=null,playSeq=0,endedKey="",preloadTimer=null;
+const trackUri=i=>"spotify:track:"+SONGS[i].id;
+function makeSlot(i){const el=document.createElement("div");el.className="slot";$("player").appendChild(el);
+ const slot={el,controller:null,songIdx:i,uri:trackUri(i),ready:false,loaded:false,retried:false};
+ slots.push(slot);
+ if(apiRef)apiRef.createController(el,{uri:slot.uri,height:152},c=>{slot.controller=c;slot.ready=true;
+  c.addListener("playback_update",e=>onPlayback(slot,e));
+  if(playing&&pendingPlayIdx===slot.songIdx)activateSlot(slot)});
+ else fallbackIframe(slot,false);
+ return slot}
+function fallbackIframe(slot,autoplay){slot.loaded=false;
+ slot.el.innerHTML=`<iframe src="https://open.spotify.com/embed/track/${SONGS[slot.songIdx].id}?utm_source=generator&theme=0${autoplay?"&autoplay=1":""}" allow="autoplay;clipboard-write;encrypted-media;fullscreen;picture-in-picture" loading="eager"></iframe>`;
+ const fr=slot.el.querySelector("iframe");
+ fr.onload=()=>{slot.loaded=true;slot.ready=true};
+ fr.onerror=()=>retrySlot(slot);
+ clearTimeout(slot._t);slot._t=setTimeout(()=>{if(!slot.loaded)retrySlot(slot)},6000)}
+function retrySlot(slot){if(slot.retried||slot.controller)return;slot.retried=true;fallbackIframe(slot,playing&&slot===activeSlot)}
+function assignSlot(slot,i){slot.songIdx=i;slot.uri=trackUri(i);slot.retried=false;
+ if(slot.controller){slot.ready=false;slot.controller.loadUri(slot.uri);
+  // loadUri is async; mark usable shortly after so play() retries can land
+  setTimeout(()=>{if(slot.songIdx===i)slot.ready=true},350)}
+ else fallbackIframe(slot,false)}
+function ensureSlots(center){const want=[center-1,center,center+1].filter(i=>i>=0&&i<SONGS.length);
+ // create missing slots (max 3), reuse far slots for missing neighbours
+ want.forEach(i=>{if(slots.some(sl=>sl.songIdx===i))return;
+  if(slots.length<3){makeSlot(i);return}
+  const free=slots.find(sl=>sl!==activeSlot&&!want.includes(sl.songIdx));
+  if(free)assignSlot(free,i)})}
+function schedulePreload(){clearTimeout(preloadTimer);preloadTimer=setTimeout(()=>ensureSlots(idx),200)}
+function activateSlot(slot){activeSlot=slot;pendingPlayIdx=null;const seq=++playSeq;
+ slots.forEach(sl=>{sl.el.classList.toggle("on",sl===slot);
+  if(sl!==slot&&sl.controller)try{sl.controller.pause()}catch(e){}});
+ if(slot.controller){if(slot.uri!==trackUri(slot.songIdx)){slot.uri=trackUri(slot.songIdx);slot.controller.loadUri(slot.uri)}
+  try{slot.controller.play()}catch(e){}
+  // loadUri settles async: retry play a few times (play() is not a toggle)
+  [350,900,1800].forEach(ms=>setTimeout(()=>{if(playing&&seq===playSeq&&activeSlot===slot&&slot.controller)try{slot.controller.play()}catch(e){}},ms))}
+ else fallbackIframe(slot,true); // plain embed with autoplay, inside the gesture
+ setTimeout(()=>ensureSlots(idx),60)}
+function loadSong(i){$("intro").innerHTML=introHTML(SONGS[i]); // UI first, instantly
+ endedKey="";pendingPlayIdx=i;
+ let slot=slots.find(sl=>sl.songIdx===i);
+ if(!slot){ // not preloaded (e.g. random next): reuse the active slot so the
+  // already-playing iframe keeps its autoplay permission
+  slot=activeSlot||slots[0]||makeSlot(i);
+  if(slot.songIdx!==i)assignSlot(slot,i)}
+ activateSlot(slot)}
+function startPlay(i){if(playing&&i!==idx){go(i,true);return}if(i!==idx)go(i,true);playing=true;document.body.classList.add("playing");
+ placePlay();loadSong(idx)}
+function togglePlay(){if(playing){playing=false;pendingPlayIdx=null;playSeq++;
+  document.body.classList.remove("playing");
+  slots.forEach(sl=>{if(sl.controller)try{sl.controller.pause()}catch(e){}});
+  showBubble();setTimeout(placePlay,450);schedulePreload()}
+ else startPlay(idx)}
+$("playTri").onclick=()=>startPlay(idx);
+function onPlayback(slot,e){const{duration,position,isPaused}=e.data||{};
+ if(slot!==activeSlot||!playing)return;
+ if(duration&&!SONGS[idx].dur){SONGS[idx].dur=duration/1000;$("intro").innerHTML=introHTML(SONGS[idx])}
+ if(duration&&position>=duration-500&&!isPaused){const key=idx+"|"+duration;
+  if(endedKey===key)return;endedKey=key;
+  let n;do{n=Math.floor(Math.random()*SONGS.length)}while(n===idx);go(n,true)}}
+window.onSpotifyIframeApiReady=api=>{apiRef=api;
+ // upgrade any fallback slots to real controllers, then preload neighbours
+ slots.slice().forEach(slot=>{if(!slot.controller){slot.el.innerHTML="";
+  api.createController(slot.el,{uri:slot.uri,height:152},c=>{slot.controller=c;slot.ready=true;
+   c.addListener("playback_update",e=>onPlayback(slot,e));
+   if(playing&&pendingPlayIdx===slot.songIdx)activateSlot(slot)})}});
+ ensureSlots(idx)};
+// If the iFrame API never arrives, preload plain embeds so the card still shows fast
+setTimeout(()=>{if(!apiRef)ensureSlots(idx)},5000);
 // splash: wait posters + min hold, fade mid, usage last, then posters rise
 const start=Date.now();
 Promise.all(SONGS.map(s=>new Promise(r=>{const im=new Image();im.onload=im.onerror=r;im.src=s.cover})))
