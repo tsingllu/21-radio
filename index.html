@@ -35,15 +35,15 @@ body.playing #login{opacity:0;pointer-events:none}
 #ticks i{display:block;width:1px;flex:none;background:var(--fg);opacity:.25;transform-origin:bottom;will-change:transform,opacity}
 #needle{position:absolute;bottom:10px;width:1.5px;height:29px;background:var(--fg);transform:translateX(-.75px);transform-origin:bottom;will-change:transform,opacity;z-index:2}
 #needle:after{content:"";position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);border:4px solid transparent;border-bottom-color:var(--fg)}
-#playTri{position:absolute;left:50%;transform:translate(-50%,-50%);background:none;border:0;color:var(--fg);cursor:pointer;padding:10px;z-index:15;transition:opacity .5s;line-height:0}
+#playTri{position:absolute;left:50%;transform:translate(-50%,-50%);background:none;border:0;color:var(--fg);cursor:pointer;padding:10px;z-index:120;transition:opacity .5s;line-height:0}
 #stage{flex:1;position:relative;overflow:hidden;touch-action:none;cursor:grab;transition:transform .6s}
 #stage:active{cursor:grabbing}
 body.playing #stage{transform:none}
 body.playing .poster .cap{opacity:0!important}
 body.playing #track{top:43%}
 #track{position:absolute;top:46%;transition:top .55s cubic-bezier(.22,1,.36,1);left:0;display:flex;gap:calc(var(--ps)*.04);padding:0 calc(50vw - var(--ps)/2);will-change:transform}
-.poster{width:var(--ps);flex:none;text-align:center;position:relative;animation:float 5s ease-in-out infinite;will-change:transform,translate,rotate}
-@keyframes float{0%,100%{translate:-3px -14px;rotate:-1.5deg}25%{translate:5px -4px;rotate:.6deg}50%{translate:3px 12px;rotate:1.4deg}75%{translate:-5px 4px;rotate:-.5deg}}
+.poster{--fa:1;width:var(--ps);flex:none;text-align:center;position:relative;animation:float 5s ease-in-out infinite;will-change:transform,translate,rotate}
+@keyframes float{0%,100%{translate:calc(var(--fa)*-3px) calc(var(--fa)*-14px);rotate:calc(var(--fa)*-1.5deg)}25%{translate:calc(var(--fa)*5px) calc(var(--fa)*-4px);rotate:calc(var(--fa)*.6deg)}50%{translate:calc(var(--fa)*3px) calc(var(--fa)*12px);rotate:calc(var(--fa)*1.4deg)}75%{translate:calc(var(--fa)*-5px) calc(var(--fa)*4px);rotate:calc(var(--fa)*-.5deg)}}
 .poster .glow{position:absolute;inset:4% 2%;width:96%;height:calc(var(--ps)*.92);object-fit:cover;filter:blur(34px) saturate(1.3);opacity:.45;z-index:0;border-radius:12px}
 .poster .cover{width:var(--ps);height:var(--ps);object-fit:cover;border-radius:6px;box-shadow:0 18px 44px rgba(0,0,0,.28),inset 0 0 60px rgba(0,0,0,.35);display:block;position:relative;z-index:1}
 .poster .cap{margin-top:16px;opacity:0;transition:opacity .4s;position:relative;z-index:1}
@@ -104,10 +104,11 @@ let idx=0,pos=0,vel=0,dragging=false,playing=false,controller=null,bubbleTimer=n
 let needlePos=0,needleTarget=null; // 49 ticks / 24h: tick i = i*30min, tick pos = i/2-0.5
 const nearestTickPos=p=>Math.max(-.5,Math.min(SONGS.length-.5,Math.round((p+.5)*2)/2-.5));
 const magnetize=p=>{const d=nearestTickPos(p)-p,a=Math.abs(d);return a>=.25?p:p+d*.62*Math.pow(1-a/.25,1.5)};
+const centerMagnet=p=>{const c=Math.round(Math.max(0,Math.min(SONGS.length-1,p))),d=c-p,a=Math.abs(d);return a>=.3?p:p+d*.55*Math.pow(1-a/.3,1.4)};
 SONGS.forEach((s,i)=>{const d=document.createElement("div");d.className="poster";
  const off=((i*47)%97)-48,rot=((i*29)%9)-4;d.dataset.rot=rot;d.dataset.off=off;d.style.animationDuration=(3.6+(i%7)*.55)+"s";d.style.animationDelay=(-(i%11)*.71)+"s";d.innerHTML=`<img class="glow" src="${s.cover}" alt=""><img class="cover" src="${s.cover}" alt="" style="transform:translateY(${off*.5}px) rotate(${rot*1.3}deg)"><div class="cap"><div class="t">${s.title}</div><div class="a">${s.artist}</div><div class="tag">${s.why}</div></div>`;
  d.onclick=()=>{if(Math.abs(moved)<6){if(i===idx)togglePlay();else go(i,true)}};track.appendChild(d)});
-const posters=[...track.children];
+const posters=[...track.children];const covers=posters.map(p=>p.querySelector('.cover'));
 for(let i=0;i<49;i++){const t=document.createElement("i");const h=i%12===0?11:i%6===0?9:i%2===0?7:5.5;t.dataset.h=h;t.style.height=h+"px";$("ticks").appendChild(t)}
 const ticks=[...$("ticks").children];
 for(let i=0;i<33;i++){const t=document.createElement("i");t.style.height=(i%4===0?19:12)+"px";t.style.animationDelay=(i*0.05)+"s";$("mini").appendChild(t)}
@@ -128,9 +129,12 @@ function render(){
  const ps=posters[0].offsetWidth,w=ps*1.04;
  track.style.transform=`translate3d(${-pos*w}px,-50%,0)`;
  const lean=Math.max(-5,Math.min(5,-vel*17));
- posters.forEach((p,i)=>{const d=Math.abs(i-pos),sc=Math.max(.74,1-.12*Math.pow(d,.85));
-  const base=+p.dataset.rot||0,near=Math.max(0,1-d);
-  p.style.transform=`translateY(${((+p.dataset.off||0)*.3*(1-near*.55)).toFixed(1)}px) rotate(${(base*(1-near)+lean*(0.35+near*.65)).toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+ posters.forEach((p,i)=>{const d=Math.abs(i-pos),near=Math.max(0,1-d),ns=near*near*(3-2*near);
+  const sc=Math.max(.74,1-.12*Math.pow(d,.85))+.045*ns*ns;
+  const base=+p.dataset.rot||0,off=+p.dataset.off||0;
+  p.style.setProperty("--fa",(1-.65*ns).toFixed(3));
+  p.style.transform=`translateY(${(off*.3*(1-ns)-7*ns).toFixed(1)}px) rotate(${(base*(1-ns)+lean*(0.35+near*.65)).toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+  covers[i].style.transform=`translateY(${(off*.5*(1-ns)).toFixed(1)}px) rotate(${(base*1.3*(1-ns)).toFixed(2)}deg)`;
   p.style.opacity=Math.max(.32,1-d*.3);p.style.zIndex=String(100-Math.round(d*10));p.classList.toggle("center",d<.5)});
  const frac=Math.max(0,Math.min(1,(needlePos+0.5)/SONGS.length));needle.style.left=(frac*100)+"%";
  const bw=bubble.offsetWidth||180,wrapW=ruler.offsetWidth;bubble.style.left=Math.max(bw/2,Math.min(wrapW-bw/2,frac*wrapW))+"px";
@@ -151,8 +155,9 @@ let target=0;
 let lastFrame=performance.now();
 function loop(now){const dt=Math.min(32,now-lastFrame||16);lastFrame=now;
  if(!dragging){const dist=target-pos,far=Math.abs(dist)>.5;
-  vel+=dist*(far?0.00003:0.00009)*dt*dt;vel*=Math.pow(far?0.92:0.65,dt/16);pos+=vel*(dt/16);
-  if(Math.abs(target-pos)<.002&&Math.abs(vel)<.002){pos=target;vel=0}
+  if(Math.abs(dist)<.4&&Math.abs(vel)<.09){pos+=dist*(1-Math.exp(-dt/105));vel*=Math.pow(.6,dt/16)}
+  else{vel+=dist*(far?0.00003:0.00009)*dt*dt;vel*=Math.pow(far?0.92:0.65,dt/16);pos+=vel*(dt/16)}
+  if(Math.abs(target-pos)<.0015&&Math.abs(vel)<.01){pos=target;vel=0}
   const ni=Math.round(Math.max(0,Math.min(SONGS.length-1,pos)));
   if(ni!==idx){idx=ni;showBubble();if(playing)$("intro").innerHTML=introHTML(SONGS[idx])}}
  render();requestAnimationFrame(loop)}
@@ -163,13 +168,13 @@ const rubber=v=>{const hi=SONGS.length-1;
  if(v<0)return -0.62*(1-Math.exp(v/0.62));
  if(v>hi)return hi+0.62*(1-Math.exp(-(v-hi)/0.62));return v};
 stage.addEventListener("pointermove",e=>{if(!dragging)return;moved=e.clientX-startX;
- const w=posters[0].offsetWidth*1.04,raw=startPos-moved/w;pos=rubber(raw);
+ const w=posters[0].offsetWidth*1.04,raw=startPos-moved/w;pos=centerMagnet(rubber(raw));
  const now=performance.now(),inst=-(e.clientX-lastX)/w/Math.max(1,now-lastT)*16;
  vel=vel*.65+inst*.35;lastX=e.clientX;lastT=now;
  const ni=Math.round(Math.max(0,Math.min(SONGS.length-1,pos)));
  if(ni!==idx){idx=ni;showBubble();if(playing)$("intro").innerHTML=introHTML(SONGS[idx])}render()});
 function endDrag(){if(!dragging||rDrag)return;dragging=false;
- vel=Math.max(-.38,Math.min(.38,vel));target=Math.round(Math.max(0,Math.min(SONGS.length-1,pos+vel*7)));idx=target;showBubble();if(playing)loadSong(idx)}
+ vel=Math.max(-.38,Math.min(.38,vel));target=Math.round(Math.max(0,Math.min(SONGS.length-1,Math.abs(vel)<.015?pos:pos+vel*7)));idx=target;showBubble();if(playing)loadSong(idx)}
 stage.addEventListener("pointerup",endDrag);
 stage.addEventListener("pointercancel",endDrag);
 let rDrag=false;
@@ -188,7 +193,7 @@ function loadSong(i){const s=SONGS[i];$("intro").innerHTML=introHTML(s);
  if(controller){controller.loadUri("spotify:track:"+s.id);controller.play()}
  else $("player").innerHTML=`<iframe src="https://open.spotify.com/embed/track/${s.id}?utm_source=generator&theme=0" allow="autoplay;clipboard-write;encrypted-media;fullscreen;picture-in-picture" loading="lazy"></iframe>`}
 function togglePlay(){playing=!playing;document.body.classList.toggle("playing",playing);
- if(playing)loadSong(idx);else{if(controller)controller.pause();$("player").innerHTML="";showBubble()}}
+ if(playing)loadSong(idx);else{if(controller)controller.pause();$("player").innerHTML="";showBubble();setTimeout(placePlay,450)}}
 $("playTri").onclick=togglePlay;
 window.onSpotifyIframeApiReady=api=>{const el=document.createElement("div");$("player").appendChild(el);
  api.createController(el,{uri:"spotify:track:"+SONGS[idx].id,height:152},c=>{controller=c;
@@ -200,9 +205,10 @@ Promise.all(SONGS.map(s=>new Promise(r=>{const im=new Image();im.onload=im.onerr
 .then(()=>{const wait=Math.max(0,5200-(Date.now()-start));
  setTimeout(()=>{$("splashMid").classList.add("fadeout");$("tuning").classList.add("fadeout");$("mini").classList.add("fadeout");
   setTimeout(()=>{$("usage").classList.add("fadeout");
-   setTimeout(()=>{$("splash").remove();$("app").classList.add("show");placePlay();showBubble(8000)},950)},1050)},wait)});
-function placePlay(){const r=ruler.getBoundingClientRect(),st=$("stage").getBoundingClientRect(),ps=posters[0].offsetWidth;
- const posterTop=st.top+st.height*.46-ps/2;$("playTri").style.top=((r.bottom+posterTop)/2)+"px"}
+   setTimeout(()=>{$("splash").remove();$("app").classList.add("show");placePlay();setTimeout(placePlay,950);showBubble(8000)},950)},1050)},wait)});
+function placePlay(){const r=ruler.getBoundingClientRect(),st=$("stage").getBoundingClientRect();
+ const posterTop=st.top+st.height*.46-posters[0].offsetHeight/2-46;
+ $("playTri").style.top=((r.bottom+posterTop)/2)+"px"}
 addEventListener("resize",placePlay);
 // init at Beijing now
 goNow(false);pos=target;needlePos=pos;vel=0;render();loop();
