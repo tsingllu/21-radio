@@ -45,16 +45,16 @@ body.detail #todayBtn{opacity:0;pointer-events:none}
 .todayRow span{font-size:12px;color:var(--mut);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .todayRow a{font-size:11px;color:var(--mut);text-decoration:none;flex:none}
 #todayNote{font-size:11px;line-height:18px;color:var(--mut);margin-top:12px}
-#date{font-size:9px;letter-spacing:.22em;color:var(--mut);text-transform:uppercase}
-#bubbleWrap{position:relative;height:58px;width:min(80vw,540px);margin:20px auto 0}#bubble{position:absolute;top:0;will-change:transform,opacity;left:0;transform:translate3d(-50%,0,0);white-space:nowrap;max-width:calc(100vw - 32px - var(--safeL) - var(--safeR));overflow:hidden;text-overflow:ellipsis;text-align:left;background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:8px 16px;opacity:0;transition:opacity .6s}
-#bubble b{font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis}
+#date{font-size:11px;letter-spacing:.34em;text-align:center;color:var(--mut);text-transform:uppercase}
+#bubbleWrap{position:relative;height:58px;width:min(86vw,560px);margin:14px auto 0}#bubble{position:absolute;top:0;will-change:transform,opacity;left:0;transform:translate3d(-50%,0,0);white-space:nowrap;max-width:calc(100vw - 32px - var(--safeL) - var(--safeR));overflow:hidden;text-overflow:ellipsis;text-align:left;background:var(--surface2);border:1px solid var(--border);border-radius:16px;padding:10px 18px;opacity:0;transition:opacity .6s}
+#bubble b{font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis}
 #bubble span{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;color:var(--mut);margin-top:2px}
 #bubble.on{opacity:1}
-#ruler{position:relative;height:40px;width:min(80vw,540px);margin:16px auto 0;touch-action:none;cursor:pointer}
-#ticks{position:absolute;left:0;right:0;bottom:10px;height:30px;display:flex;align-items:flex-end;justify-content:space-between}
-#ticks i{display:block;width:1px;flex:none;background:var(--fg);opacity:.25;transform-origin:bottom;will-change:transform,opacity}
-#needle{position:absolute;bottom:10px;left:0;width:1.5px;height:29px;background:var(--fg);transform:translate3d(-.75px,0,0);transform-origin:bottom;will-change:transform,opacity;z-index:2}
-#needle:after{content:"";position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);border:4px solid transparent;border-bottom-color:var(--fg)}
+#ruler{position:relative;height:46px;width:min(86vw,560px);margin:14px auto 0;touch-action:none;cursor:pointer}
+#ticks{position:absolute;left:0;right:0;bottom:12px;height:34px;display:flex;align-items:flex-end;justify-content:space-between}
+#ticks i{display:block;width:1px;flex:none;background:var(--fg);opacity:.28;transform-origin:bottom;will-change:transform,opacity}
+#needle{position:absolute;bottom:12px;left:0;width:2px;height:34px;background:var(--fg);transform:translate3d(-1px,0,0);transform-origin:bottom;will-change:transform,opacity;z-index:2}
+#needle:after{content:"";position:absolute;bottom:-11px;left:50%;transform:translateX(-50%);border:4px solid transparent;border-bottom-color:var(--fg)}
 #playTri{position:absolute;left:50%;top:300px;transform:translate(-50%,-50%);background:none;border:0;color:var(--fg);cursor:pointer;padding:10px;z-index:120;opacity:0;transition:opacity .5s;line-height:0}#playTri.placed{opacity:1}
 #stage{flex:1;position:relative;z-index:1;overflow:visible;touch-action:none;cursor:grab;transition:transform .6s}
 #stage,#track,.poster,.poster *{touch-action:none;-webkit-touch-callout:none}
@@ -194,7 +194,7 @@ SONGS.forEach((s,i)=>{const d=document.createElement("div");d.className="poster"
  d.onclick=()=>{if(!wasDrag&&Math.abs(moved)<6)posterTap(i)};track.appendChild(d)});
 posters=[...track.children];covers=posters.map(p=>p.querySelector('.cover'));measurePosters()}
 buildPosters();
-for(let i=0;i<49;i++){const t=document.createElement("i");const h=i%12===0?11:i%6===0?9:i%2===0?7:5.5;t.dataset.h=h;t.style.height=h+"px";$("ticks").appendChild(t)}
+for(let i=0;i<97;i++){const t=document.createElement("i");const h=i%4===0?14:i%2===0?10:7;t.dataset.h=h;t.style.height=h+"px";$("ticks").appendChild(t)}
 const ticks=[...$("ticks").children];
 for(let i=0;i<33;i++){const t=document.createElement("i");t.style.height=(i%4===0?19:12)+"px";t.style.animationDelay=(i*0.05)+"s";$("mini").appendChild(t)}
 function updateDateLabel(){$("date").textContent=activeDateLabel()}
@@ -241,9 +241,9 @@ function render(){
  const ampTarget=dragging?1:Math.max(.55,Math.min(1,.55+Math.abs(vel)*.28+speedW*3));
  waveAmp+=(ampTarget-waveAmp)*(1-Math.exp(-dtW/(ampTarget>waveAmp?55:420)));
  needle.style.transform=`translate3d(${(bx-.75).toFixed(1)}px,0,0) scaleY(${(.88+.24*waveAmp).toFixed(3)})`;needle.style.opacity=(.75+.25*waveAmp).toFixed(3);
- const center=frac*(ticks.length-1),sigma=2.3;
- ticks.forEach((t,i)=>{const d=i-center;if(Math.abs(d)>9){if(t._far!==1){t._far=1;t.style.transform="scaleY(1)";t.style.opacity=.2}return}t._far=0;const boost=Math.exp(-(d*d)/(2*sigma*sigma)),base=+t.dataset.h;
-  t.style.transform=`scaleY(${((base+boost*16*waveAmp)/base).toFixed(3)})`;
+ const center=frac*(ticks.length-1),sigma=4.5;
+ ticks.forEach((t,i)=>{const d=i-center;if(Math.abs(d)>18){if(t._far!==1){t._far=1;t.style.transform="scaleY(1)";t.style.opacity=.2}return}t._far=0;const boost=Math.exp(-(d*d)/(2*sigma*sigma)),base=+t.dataset.h;
+  t.style.transform=`scaleY(${((base+boost*14*waveAmp)/base).toFixed(3)})`;
   t.style.opacity=(.2+boost*.8*waveAmp).toFixed(3)});
 }
 function go(i,announce){nowMode=false;needleTarget=Math.max(0,Math.min(SONGS.length-1,i));idx=Math.max(0,Math.min(SONGS.length-1,i));target=idx;if(announce)showBubble();
@@ -256,7 +256,7 @@ function loop(now){const dt=Math.min(32,now-lastFrame||16);lastFrame=now;
  if(document.body.classList.contains("settling")&&lift===liftTarget&&detailScale===detailScaleTarget)document.body.classList.remove("settling");
  // rubber-band stretch: expands spacing while dragging fast / overscrolling, springs back
  const over=pos<0?-pos:pos>SONGS.length-1?pos-(SONGS.length-1):0;
- const stretchGoal=Math.max(-20,Math.min(20,vel*5.5+over*30));
+ const stretchGoal=Math.max(-10,Math.min(10,vel*2.8+over*15));
  stretchVel+=((stretchGoal-stretch)*140-stretchVel*16)*(dt/1000);stretch+=stretchVel*(dt/1000);
  if(!dragging){ // under-damped spring -> smooth glide, tiny overshoot, exact center snap
   const steps=Math.max(1,Math.round(dt/8)),h=dt/1000/steps;
@@ -270,8 +270,8 @@ const stage=$("stage");stage.addEventListener("dragstart",e=>e.preventDefault())
 let pressActive=false,wasDrag=false;
 stage.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;pressing=true;document.body.classList.add("pressing");pressActive=true;wasDrag=false;moved=0;startX=lastX=e.clientX;lastT=performance.now();stage.setPointerCapture(e.pointerId)});
 const rubber=v=>{const hi=SONGS.length-1;
- if(v<0)return -0.62*(1-Math.exp(v/0.62));
- if(v>hi)return hi+0.62*(1-Math.exp(-(v-hi)/0.62));return v};
+ if(v<0)return -0.38*(1-Math.exp(v/0.38));
+ if(v>hi)return hi+0.38*(1-Math.exp(-(v-hi)/0.38));return v};
 stage.addEventListener("pointermove",e=>{if(!pressActive)return;moved=e.clientX-startX;
  if(!dragging){if(Math.abs(moved)<6)return;dragging=true;wasDrag=true;nowMode=false;needleTarget=null;startX=e.clientX;moved=0;startPos=pos;vel=0;lastX=e.clientX;lastT=performance.now();return}
  const w=stepCache||measurePosters()*1.04,raw=startPos-moved/w;pos=rubber(raw);
