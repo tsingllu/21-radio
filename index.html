@@ -81,7 +81,12 @@ body.detail .poster.center{animation:detailFloat 5.2s ease-in-out infinite;rotat
 @keyframes float{0%,100%{translate:calc(var(--fa)*-3px) calc(var(--fa)*-14px);rotate:calc(var(--fa)*-1.5deg)}25%{translate:calc(var(--fa)*5px) calc(var(--fa)*-4px);rotate:calc(var(--fa)*.6deg)}50%{translate:calc(var(--fa)*3px) calc(var(--fa)*12px);rotate:calc(var(--fa)*1.4deg)}75%{translate:calc(var(--fa)*-5px) calc(var(--fa)*4px);rotate:calc(var(--fa)*-.5deg)}}
 .poster .glow{position:absolute;inset:4% 2%;width:96%;height:calc(var(--ps)*.92);object-fit:cover;filter:blur(34px) saturate(1.3);opacity:0;transition:opacity .55s;z-index:0;border-radius:12px}.poster.center .glow{opacity:.10}
 .poster .cover{width:var(--ps);height:var(--ps);object-fit:cover;border-radius:6px;box-shadow:0 18px 44px rgba(0,0,0,.28),inset 0 0 60px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25);outline:1px solid rgba(255,255,255,.10);display:block;position:relative;z-index:1}
-.poster .cap{text-align:center;margin-top:10px;height:56px;overflow:hidden;opacity:0;transition:opacity .4s;position:relative;z-index:1}
+.poster .cap{text-align:center;margin-top:10px;height:56px;overflow:hidden;opacity:0;visibility:hidden;position:relative;z-index:1}
+#homeCap{position:absolute;left:50%;transform:translateX(-50%);top:calc(46% + 52px + var(--ps)/2 + 12px);width:min(92vw,560px);height:56px;overflow:hidden;text-align:center;z-index:5;pointer-events:none;transition:opacity .35s}
+#homeCap .t{font-size:17px;line-height:1.25;font-weight:900;letter-spacing:.02em;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#homeCap .a{font-size:12.5px;line-height:1.3;color:rgba(255,255,255,.62);margin-top:2px}
+#homeCap .tag{font-size:11px;line-height:1.3;color:rgba(255,255,255,.55);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.detail #homeCap{opacity:0;visibility:hidden}
 .poster .cap .t{font-size:17px;line-height:1.25;font-weight:900;letter-spacing:.02em}
 .poster .cap .a{font-size:12.5px;line-height:1.3;color:var(--mut);margin-top:2px}
 .poster .cap .tag{font-size:11px;line-height:1.3;color:var(--mut);margin-top:2px}
@@ -136,7 +141,7 @@ body.playing #player{visibility:visible;opacity:1;transform:translate(-50%,0);po
   <div id="ruler"><div id="ticks"></div><div id="needle"></div></div></div>
  <div id="intro"></div>
  <button id="playTri" aria-label="播放"><svg width="15" height="15" viewBox="0 0 15 15"><path d="M3 1.5 L13 7.5 L3 13.5 Z" fill="currentColor"/></svg></button>
- <div id="stage"><div id="track"></div></div>
+ <div id="stage"><div id="track"></div><div id="homeCap"></div></div>
 </div>
 <div id="player"><div id="cardWait">正在调频…</div><div id="spotifyMount" style="position:absolute;inset:0"></div></div>
 <script>setTimeout(function(){var sp=document.getElementById("splash");if(sp)sp.remove();var ap=document.getElementById("app");if(ap)ap.classList.add("show")},8200)</script>
@@ -228,6 +233,7 @@ function updateAmbient(){ // background tint crossfades continuously with slide 
  const o0=(.72*(1-f)).toFixed(3),o1=(.72*f).toFixed(3);
  if(updateAmbient._o0!==o0){updateAmbient._o0=o0;ambLayers[0].style.opacity=o0}
  if(updateAmbient._o1!==o1){updateAmbient._o1=o1;ambLayers[1].style.opacity=o1}}
+let homeCapKey="";function updateHomeCap(){const ci=centeredIdx(),s=SONGS[ci];if(!s)return;const key=ci+"|"+s.title;if(key!==homeCapKey){homeCapKey=key;$("homeCap").innerHTML=`<div class="t">${s.title}</div><div class="a">${s.artist}</div><div class="tag">${s.why}</div>`}}
 function updateBubble(){idx=Math.max(0,Math.min(SONGS.length-1,Math.floor(needlePos+0.5)));const s=SONGS[idx],key=fmt(posMin())+"|"+idx;
  updateAmbient();
  if(key!==bubbleKey){bubbleKey=key;bubble.innerHTML="<b>"+fmt(posMin())+" · "+s.title+"</b><span>"+s.artist+"</span>"}}
@@ -255,7 +261,7 @@ function render(){
    if(cov._ct!==ct){cov._ct=ct;cov.style.transform=ct}}
   const zi=100-Math.round(d*10);if(p._zi!==zi){p._zi=zi;p.style.zIndex=zi}
   const cen=d<.5;if(p._cen!==cen){p._cen=cen;p.classList.toggle("center",cen)}});
- updateBubble();
+ updateBubble();updateHomeCap();
  const frac=Math.max(0,Math.min(1,(needlePos+0.5)/SONGS.length));
  if(!render._rw||render._rs!==innerWidth){render._rw=ruler.offsetWidth;render._rs=innerWidth}
  const wrapW=render._rw,bx=frac*wrapW;
@@ -424,7 +430,7 @@ function applyDailyConfig(cfg){ // rebuild posters for the new day, no audio pre
  if(playing)stopPlay();
  DAILY_CONFIG=cfg;SONGS=_normalizeSongs(cfg);buildPosters();
  idx=0;vel=0;target=0;dragging=false;pressing=false;document.body.classList.remove("pressing");
- bubbleKey="";render._bk="";render._p=undefined;updateAmbient._pair="";updateAmbient._o0=updateAmbient._o1=undefined;
+ bubbleKey="";homeCapKey="";render._bk="";render._p=undefined;updateAmbient._pair="";updateAmbient._o0=updateAmbient._o1=undefined;
  goNow(false);pos=target;needlePos=needleTarget;vel=0;
  updateDateLabel();placePlay();showBubble(8000);
  dispatchEvent(new CustomEvent("radio-day-changed"))}
