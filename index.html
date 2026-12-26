@@ -30,10 +30,10 @@ body.playing #login{opacity:0;pointer-events:none}
 #bubble b{font-size:14px;font-weight:700}
 #bubble span{display:block;font-size:13px;color:var(--mut);margin-top:2px}
 #bubble.on{opacity:1}
-#ruler{position:relative;height:44px;width:min(80vw,540px);margin:10px auto 0;touch-action:none;cursor:pointer}
-#ticks{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:space-between}
-#ticks i{display:block;width:1px;background:var(--fg);opacity:.35;transform-origin:bottom}
-#needle{position:absolute;bottom:8px;width:2px;height:36px;background:var(--fg);transform:translateX(-1px)}
+#ruler{position:relative;height:40px;width:min(80vw,540px);margin:20px auto 0;touch-action:none;cursor:pointer}
+#ticks{position:absolute;left:0;right:0;bottom:10px;height:30px;display:flex;align-items:flex-end;justify-content:space-between}
+#ticks i{display:block;width:1px;flex:none;background:var(--fg);opacity:.25;transform-origin:bottom;will-change:transform,opacity}
+#needle{position:absolute;bottom:10px;width:1.5px;height:29px;background:var(--fg);transform:translateX(-.75px);transform-origin:bottom;will-change:transform,opacity;z-index:2}
 #needle:after{content:"";position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);border:4px solid transparent;border-bottom-color:var(--fg)}
 #playTri{position:absolute;left:50%;transform:translate(-50%,-50%);background:none;border:0;color:var(--fg);cursor:pointer;padding:10px;z-index:15;transition:opacity .5s;line-height:0}
 #stage{flex:1;position:relative;overflow:hidden;touch-action:none;cursor:grab;transition:transform .6s}
@@ -100,12 +100,12 @@ const SONGS=Object.values(POOL).flatMap(list=>{const n=list.length,start=((DAY*3
  why:(WHY_EN[s.slot]||["For this hour"])[i%3],album:s.album||""}));
 const $=id=>document.getElementById(id);
 const track=$("track"),ruler=$("ruler"),needle=$("needle"),bubble=$("bubble");
-let idx=0,pos=0,vel=0,dragging=false,playing=false,controller=null,bubbleTimer=null;
+let idx=0,pos=0,vel=0,dragging=false,playing=false,controller=null,bubbleTimer=null,waveAmp=.55;
 SONGS.forEach((s,i)=>{const d=document.createElement("div");d.className="poster";
  const off=((i*47)%97)-48,rot=((i*29)%9)-4;d.dataset.rot=rot;d.dataset.off=off;d.style.animationDuration=(3.6+(i%7)*.55)+"s";d.style.animationDelay=(-(i%11)*.71)+"s";d.innerHTML=`<img class="glow" src="${s.cover}" alt=""><img class="cover" src="${s.cover}" alt="" style="transform:translateY(${off*.5}px) rotate(${rot*1.3}deg)"><div class="cap"><div class="t">${s.title}</div><div class="a">${s.artist}</div><div class="tag">${s.why}</div></div>`;
  d.onclick=()=>{if(Math.abs(moved)<6){if(i===idx)togglePlay();else go(i,true)}};track.appendChild(d)});
 const posters=[...track.children];
-for(let i=0;i<49;i++){const t=document.createElement("i");t.style.height=(i%8===0?26:i%4===0?18:11)+"px";$("ticks").appendChild(t)}
+for(let i=0;i<97;i++){const t=document.createElement("i");const h=i%12===0?11:i%6===0?9:i%2===0?7:5.5;t.dataset.h=h;t.style.height=h+"px";$("ticks").appendChild(t)}
 const ticks=[...$("ticks").children];
 for(let i=0;i<33;i++){const t=document.createElement("i");t.style.height=(i%4===0?19:12)+"px";t.style.animationDelay=(i*0.05)+"s";$("mini").appendChild(t)}
 function beijing(){const p=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Shanghai",hour12:false,month:"short",day:"numeric",hour:"numeric",minute:"numeric"}).formatToParts(new Date());
@@ -125,8 +125,15 @@ function render(){
   p.style.opacity=Math.max(.32,1-d*.3);p.style.zIndex=String(100-Math.round(d*10));p.classList.toggle("center",d<.5)});
  const frac=Math.max(0,Math.min(1,(pos+0.5)/SONGS.length));needle.style.left=(frac*100)+"%";
  const bw=bubble.offsetWidth||180,wrapW=ruler.offsetWidth;bubble.style.left=Math.max(bw/2,Math.min(wrapW-bw/2,frac*wrapW))+"px";
- ticks.forEach((t,i)=>{const d=Math.abs(i/48-frac);const boost=Math.max(0,1-d*14);
-  t.style.transform=`scaleY(${1+boost*0.9})`;t.style.opacity=.3+boost*.7});
+ const nowW=performance.now(),dtW=Math.min(50,Math.max(1,nowW-(render._t||nowW)));render._t=nowW;
+ const speedW=Math.abs(pos-(render._p??pos));render._p=pos;
+ const ampTarget=dragging?1:Math.max(.55,Math.min(1,.55+Math.abs(vel)*2.2+speedW*3));
+ waveAmp+=(ampTarget-waveAmp)*(1-Math.exp(-dtW/(ampTarget>waveAmp?55:420)));
+ needle.style.transform=`translateX(-.75px) scaleY(${(.88+.24*waveAmp).toFixed(3)})`;needle.style.opacity=(.75+.25*waveAmp).toFixed(3);
+ const center=frac*(ticks.length-1),sigma=5.5;
+ ticks.forEach((t,i)=>{const d=i-center,boost=Math.exp(-(d*d)/(2*sigma*sigma)),base=+t.dataset.h;
+  t.style.transform=`scaleY(${((base+boost*17*waveAmp)/base).toFixed(3)})`;
+  t.style.opacity=(.2+boost*.8*waveAmp).toFixed(3)});
 }
 function go(i,announce){idx=Math.max(0,Math.min(SONGS.length-1,i));target=idx;if(announce)showBubble();
  if(playing)loadSong(idx)}
