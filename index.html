@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>21的再殺一個人 Radio</title>
+<style>
+:root{--bg:#f4f4f2;--fg:#111;--mut:rgba(17,17,17,.55);--line:rgba(17,17,17,.35)}
+@media(prefers-color-scheme:dark){:root{--bg:#0a0a0a;--fg:#f2f2f2;--mut:rgba(242,242,242,.55);--line:rgba(242,242,242,.35)}}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--fg);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;height:100dvh;overflow:hidden;user-select:none}
+#splash{position:fixed;inset:0;background:var(--bg);z-index:50;display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px;transition:opacity 1.2s}
+#splash .tuning{position:absolute;top:16%;font-size:12px;letter-spacing:.35em;color:var(--mut)}
+#splash .ruler-mini{position:absolute;top:27%;display:flex;gap:5px;align-items:flex-end;height:34px}
+#splash .ruler-mini i{display:block;width:1px;background:var(--fg);opacity:.5;animation:wave 1.6s ease-in-out infinite}
+@keyframes wave{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}
+#splash .mid{margin:auto 0}
+#splash h1{font-size:clamp(24px,6vw,38px);letter-spacing:.08em;font-weight:700}
+#splash .from{margin-top:14px;font-size:13px;color:var(--mut)}
+#splash .intro{margin-top:8px;font-size:11.5px;line-height:1.9;color:var(--mut);max-width:520px}
+#splash .usage{position:absolute;bottom:34px;left:20px;right:20px;font-size:10.5px;line-height:1.9;color:var(--mut);opacity:.65;transition:opacity 1.4s}
+.fadeout{opacity:0!important;pointer-events:none}
+#app{height:100dvh;display:flex;flex-direction:column;opacity:0;transition:opacity 1.2s}
+#app.show{opacity:1}
+#top{padding:18px 16px 0;text-align:center;transition:opacity .5s}
+#date{font-size:9px;letter-spacing:.25em;color:var(--mut);text-transform:uppercase}
+#bubble{height:26px;margin-top:8px;font-size:12px;color:var(--fg);opacity:0;transition:opacity .6s}
+#bubble.on{opacity:1}
+#ruler{position:relative;height:44px;margin:2px 18px 0;touch-action:none;cursor:pointer}
+#ticks{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:space-between}
+#ticks i{display:block;width:1px;background:var(--fg);opacity:.35;transform-origin:bottom}
+#needle{position:absolute;bottom:0;width:2px;height:38px;background:var(--fg);transform:translateX(-1px)}
+#needle:after{content:"";position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);border:4px solid transparent;border-top-color:var(--fg)}
+#playTri{align-self:center;background:none;border:0;color:var(--fg);font-size:17px;cursor:pointer;padding:8px 18px;transition:opacity .5s}
+#stage{flex:1;position:relative;overflow:hidden;touch-action:pan-y}
+#track{position:absolute;top:50%;left:0;display:flex;gap:34px;padding:0 calc(50vw - 105px);will-change:transform}
+.poster{width:210px;flex:none;text-align:center;animation:float 5s ease-in-out infinite}
+.poster:nth-child(odd){animation-delay:-2.5s}
+@keyframes float{0%,100%{translate:0 -5px rotate(-.6deg)}50%{translate:0 6px rotate(.6deg)}}
+.poster img{width:210px;height:210px;object-fit:cover;border-radius:6px;box-shadow:0 18px 44px rgba(0,0,0,.28);display:block}
+.poster .cap{margin-top:14px;font-size:13px;opacity:0;transition:opacity .4s}
+.poster .cap small{display:block;color:var(--mut);margin-top:3px;font-size:11px}
+.poster.center .cap{opacity:1}
+#intro{display:none;padding:26px 28px 4px;text-align:center;max-width:560px;margin:0 auto}
+#intro h2{font-size:21px}#intro .ar{color:var(--mut);margin-top:5px;font-size:13px}
+#intro p{font-size:12px;line-height:1.9;color:var(--mut);margin-top:9px;text-align:left}
+#intro .lab{letter-spacing:.2em;font-size:9px;color:var(--mut)}
+body.playing #top,body.playing #playTri{opacity:0;pointer-events:none;height:0;padding:0;overflow:hidden}
+body.playing #intro{display:block}
+#player{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;display:none}
+body.playing #player{display:block}
+#player iframe{width:100%;height:80px;border:0;border-radius:12px}
+.hint{position:fixed;bottom:104px;left:0;right:0;text-align:center;font-size:10px;color:var(--mut);display:none}
+body.playing .hint{display:block}
+</style></head><body>
+<div id="splash">
+ <div class="tuning">正在调频…</div><div class="ruler-mini" id="mini"></div>
+ <div class="mid" id="splashMid">
+  <h1>21的再殺一個人 Radio</h1>
+  <div class="from">台名来自 my little airport 的《再殺一個人》</div>
+  <div class="intro">来自2018专辑《你說之後會找我》&nbsp;&nbsp;词曲：阿P<br>阿P说，这首歌来自以前深夜打给朋友讲「我杀咗人」，但其实没有——一种说不出口、只能半夜乱讲的悲伤。</div>
+ </div>
+ <div class="usage" id="usage">每天按北京时间八个时段更新推荐，推过的歌不再重复<br>滑动海报切歌，点海报播放，再点一下停止<br>拖动上方刻度尺调到一天里的某个时刻，双击回到现在<br>点海报上方的小三角，从这首开始随机连播</div>
+</div>
+<div id="app">
+ <div id="top"><div id="date"></div><div id="bubble"></div>
+  <div id="ruler"><div id="ticks"></div><div id="needle"></div></div></div>
+ <div id="intro"></div>
+ <button id="playTri" aria-label="播放">▶</button>
+ <div id="stage"><div id="track"></div></div>
+</div>
+<div class="hint">完整播放需登录 Spotify Premium，否则为 30 秒试听</div>
+<div id="player"></div>
+<script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
+<script>
+const SONGS=[{"title": "5:10a.m.", "artist": "傻子與白痴 Fool And Idiot", "id": "6X0WFK6RrP3x9hv6JV3WYf", "cover": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e027264d75fda544ad964f4219d", "slot": "凌晨 · 躺着听", "style": "独立 / 小众", "why": "躺着听时段听这首，气质刚好贴合这一刻。", "album": "凌晨 · 躺着听节目选曲，来自 傻子與白痴 Fool And Idiot，在 Spotify 可听完整版（需 Premium）。"}, {"title": "Fade Into You", "artist": "Mazzy Star", "id": "1LzNfuep1bnAUR9skqdHCK", "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0289a392107ebd79818022b3ea", "slot": "凌晨 · 躺着听", "style": "dream pop / 慢摇", "why": "躺着听时段听这首，气质刚好贴合这一刻。", "album": "凌晨 · 躺着听节目选曲，来自 Mazzy Star，在 Spotify 可听完整版（需 Premium）。"}, {"title": "夢中人", "artist": "Faye Wong", "id": "0T15exEGIIFqUaqr0LQCca", "cover": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02f9db763072c2ed8eb137532b", "slot": "凌晨 · 躺着听", "style": "独立 / 小众", "why": "躺着听时段听这首，气质刚好贴合这一刻。", "album": "凌晨 · 躺着听节目选曲，来自 Faye Wong，在 Spotify 可听完整版（需 Premium）。"}, {"title": "Space Song", "artist": "Beach House", "id": "1ZgMsA55GIY7ICkQh5MILA", "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02d1430224d631eaa5954f13c9", "slot": "凌晨 · 躺着听", "style": "dream pop", "why": "躺着听时段听这首，气质刚好贴合这一刻。", "album": "凌晨 · 躺着听节目选曲，来自 Beach House，在 Spotify 可听完整版（需 Premium）。"}, {"title": "再殺一個人", "artist": "my little airport", "id": "62Ltx0EJu4imX70bx6icRb", "cover": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02f92bf21598f078e88ba7fdba", "slot": "深夜 · 失眠", "style": "港式独立", "why": "失眠时段听这首，气质刚好贴合这一刻。", "album": "深夜 · 失眠节目选曲，来自 my little airport，在 Spotify 可听完整版（需 Premium）。"}, {"title": "你終究不愛這世界 (Dear You)", "artist": "傻子與白痴 Fool And Idiot", "id": "0j5rTiODMoBiAorER40aUu", "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e027264d75fda544ad964f4219d", "slot": "深夜 · 失眠", "style": "独立 / 小众", "why": "失眠时段听这首，气质刚好贴合这一刻。", "album": "深夜 · 失眠节目选曲，来自 傻子與白痴 Fool And Idiot，在 Spotify 可听完整版（需 Premium）。"}, {"title": "死宝貝", "artist": "I Mean Us", "id": "4rlv8IjmHgwlC9FFfEIiE3", "cover": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e0246e3edd8c17dc1616571d272", "slot": "深夜 · 失眠", "style": "台湾独立 / shoegaze", "why": "失眠时段听这首，气质刚好贴合这一刻。", "album": "深夜 · 失眠节目选曲，来自 I Mean Us，在 Spotify 可听完整版（需 Premium）。"}, {"title": "Nobody", "artist": "Mitski", "id": "2P5yIMu2DNeMXTyOANKS6k", "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02c428f67b4a9b7e1114dfc117", "slot": "深夜 · 失眠", "style": "独立摇滚", "why": "失眠时段听这首，气质刚好贴合这一刻。", "album": "深夜 · 失眠节目选曲，来自 Mitski，在 Spotify 可听完整版（需 Premium）。"}, {"title": "Rodeo", "artist": "Robbie Nova", "id": "1SBbBe4l9i0VdkNkpgVLnG", "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02de95f1cee90557a02c934d9d", "slot": "清晨 · 醒来", "style": "独立 / 小众", "why": "醒来时段听这首，气质刚好贴合这一刻。", "album": "清晨 · 醒来节目选曲，来自 Robbie Nova，在 Spotify 可听完整版（需 Premium）。"}, {"title": "樹屋", "artist": "The Chairs", "id": "5DQ9dDCBnWAiqf9NVL3XFB", "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02c366ef27275469fa62622e3a", "slot": "清晨 · 醒来", "style": "独立 / 小众", "why": "醒来时段听这首，气质刚好贴合这一刻。", "album": "清晨 · 醒来节目选曲，来自 The Chairs，在 Spotify 可听完整版（需 Premium）。"}, {"title": "禮物", "artist": "Shallow Levée", "id": "2rb5kx5ByXglp3xUzhD1YU", "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e023e517003af5a1b0e49feda97", "slot": "清晨 · 醒来", "style": "独立 / 小众", "why": "醒来时段听这首，气质刚好贴合这一刻。", "album": "清晨 · 醒来节目选曲，来自 Shallow Levée，在 Spotify 可听完整版（需 Premium）。"}, {"title": "Monroe", "artist": "緩緩 Huan Huan", "id": "4vEjmjS7VWP0fllFnNhFqf", "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02bc8fd57ab31dc16fd8ecb262", "slot": "清晨 · 醒来", "style": "独立 / 小众", "why": "醒来时段听这首，气质刚好贴合这一刻。", "album": "清晨 · 醒来节目选曲，来自 緩緩 Huan Huan，在 Spotify 可听完整版（需 Premium）。"}, {"title": "土瓜灣情歌", "artist": "my little airport", "id": "1hnWusq6OGMuRsKvcmFLl8", "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0295fc0e12da11aaad3955f0a3", "slot": "上午 · 港式 indie", "style": "港式独立", "why": "港式 indie时段听这首，气质刚好贴合这一刻。", "album": "上午 · 港式 indie节目选曲，来自 my little airport，在 Spotify 可听完整版（需 Premium）。"}, {"title": "叮噹", "artist": "AMK", "id": "31iyaJL26Y6spZaxSrArUh", "cover": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02a04b9140822dc543064a2564", "slot": "上午 · 港式 indie", "style": "独立 / 小众", "why": "港式 indie时段听这首，气质刚好贴合这一刻。", "album": "上午 · 港式 indie节目选曲，来自 AMK，在 Spotify 可听完整版（需 Premium）。"}, {"title": "阿X", "artist": "The Pancakes", "id": "67RbQSyaNHP5EpluCGg6Bh", "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02df4ff6fb1913911cd515664a", "slot": "上午 · 港式 indie", "style": "独立 / 小众", "why": "港式 indie时段听这首，气质刚好贴合这一刻。", "album": "上午 · 港式 indie节目选曲，来自 The Pancakes，在 Spotify 可听完整版（需 Premium）。"}, {"title": "Never Been Kissed", "artist": "At17", "id": "5x8ShRMB5rFSQLqUQ97Lt3", "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02b14fef74c0afe9287b768ccc", "slot": "上午 · 港式 indie", "style": "独立 / 小众", "why": "港式 indie时段听这首，气质刚好贴合这一刻。", "album": "上午 · 港式 indie节目选曲，来自 At17，在 Spotify 可听完整版（需 Premium）。"}, {"title": "魚仔", "artist": "Crowd Lu", "id": "2sb6AZQLeoD3VgA4zglQB6", "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02ebd7d3e4537ed9425406a61b", "slot": "中午 · 慢慢来", "style": "独立 / 小众", "why": "慢慢来时段听这首，气质刚好贴合这一刻。", "album": "中午 · 慢慢来节目选曲，来自 Crowd Lu，在 Spotify 可听完整版（需 Premium）。"}, {"title": "我想和你一起", "artist": "Wendy Wander", "id": "2vXCpFXs7RZXKnE7jOUCjh", "cover": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e0226723682d353fb4e4433d637", "slot": "中午 · 慢慢来", "style": "独立 / 小众", "why": "慢慢来时段听这首，气质刚好贴合这一刻。", "album": "中午 · 慢慢来节目选曲，来自 Wendy Wander，在 Spotify 可听完整版（需 Premium）。"}, {"title": "讓我住進你心裡", "artist": "Wendy Wander", "id": "7pNw3EhDcYuqcyZKmtlZ22", "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0226723682d353fb4e4433d637", "slot": "中午 · 慢慢来", "style": "独立 / 小众", "why": "慢慢来时段听这首，气质刚好贴合这一刻。", "album": "中午 · 慢慢来节目选曲，来自 Wendy Wander，在 Spotify 可听完整版（需 Premium）。"}, {"title": "日常的鏡頭", "artist": "The Chairs", "id": "1eV8d10G3S0YbK5Zn0Q20I", "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e022be2920f420f892abddf12da", "slot": "中午 · 慢慢来", "style": "独立 / 小众", "why": "慢慢来时段听这首，气质刚好贴合这一刻。", "album": "中午 · 慢慢来节目选曲，来自 The Chairs，在 Spotify 可听完整版（需 Premium）。"}, {"title": "我會不會又睡到下午了", "artist": "DSPS", "id": "2usXTumY1261q6auQ7AcXh", "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e021b7183673f819b5f185c8636", "slot": "下午 · 晒太阳", "style": "台湾独立", "why": "晒太阳时段听这首，气质刚好贴合这一刻。", "album": "下午 · 晒太阳节目选曲，来自 DSPS，在 Spotify 可听完整版（需 Premium）。"}, {"title": "少女輓歌", "artist": "DSPS", "id": "1S18bviJIW2wApEOlQe97t", "cover": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e021b7183673f819b5f185c8636", "slot": "下午 · 晒太阳", "style": "台湾独立", "why": "晒太阳时段听这首，气质刚好贴合这一刻。", "album": "下午 · 晒太阳节目选曲，来自 DSPS，在 Spotify 可听完整版（需 Premium）。"}, {"title": "抑鬱十二月", "artist": "Serrini", "id": "3sVCbekeCWlr94IsX5I4tP", "cover": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02c365c042930a826f3357c54c", "slot": "下午 · 晒太阳", "style": "独立 / 小众", "why": "晒太阳时段听这首，气质刚好贴合这一刻。", "album": "下午 · 晒太阳节目选曲，来自 Serrini，在 Spotify 可听完整版（需 Premium）。"}, {"title": "怪手", "artist": "淺堤 Shallow Levée", "id": "7lSrS3N9XxgilCcvWsk5Mx", "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02c49df0a770a08fea7de30e09", "slot": "下午 · 晒太阳", "style": "独立 / 小众", "why": "晒太阳时段听这首，气质刚好贴合这一刻。", "album": "下午 · 晒太阳节目选曲，来自 淺堤 Shallow Levée，在 Spotify 可听完整版（需 Premium）。"}, {"title": "浴室", "artist": "deca joins", "id": "2Xu6fN0gE2S04L0zywmcif", "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0295f8be525bc250469a101435", "slot": "黄昏 · deca 系", "style": "台湾独立 / dream pop", "why": "deca 系时段听这首，气质刚好贴合这一刻。", "album": "黄昏 · deca 系节目选曲，来自 deca joins，在 Spotify 可听完整版（需 Premium）。"}, {"title": "海浪", "artist": "deca joins", "id": "5EpLeWSwqOG0mZW0R4WdKQ", "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02199956c598da4deba2b38ba6", "slot": "黄昏 · deca 系", "style": "台湾独立 / dream pop", "why": "deca 系时段听这首，气质刚好贴合这一刻。", "album": "黄昏 · deca 系节目选曲，来自 deca joins，在 Spotify 可听完整版（需 Premium）。"}, {"title": "散去的時候", "artist": "deca joins", "id": "34t0kmh35RbxAVxbd7kT4j", "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e023ddab3664393dd7bb46334e3", "slot": "黄昏 · deca 系", "style": "台湾独立 / dream pop", "why": "deca 系时段听这首，气质刚好贴合这一刻。", "album": "黄昏 · deca 系节目选曲，来自 deca joins，在 Spotify 可听完整版（需 Premium）。"}, {"title": "My Jinji", "artist": "落日飛車 Sunset Rollercoaster", "id": "7npPPrZEDmeHMk6mxvIeFa", "cover": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02045dc0242bac7640516e9910", "slot": "黄昏 · deca 系", "style": "独立 / 小众", "why": "deca 系时段听这首，气质刚好贴合这一刻。", "album": "黄昏 · deca 系节目选曲，来自 落日飛車 Sunset Rollercoaster，在 Spotify 可听完整版（需 Premium）。"}, {"title": "Vanilla", "artist": "落日飛車 Sunset Rollercoaster", "id": "5GYVRgPzH63t7i0873LwYm", "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0257b6f083084f4c28ae63389d", "slot": "黄昏 · deca 系", "style": "独立 / 小众", "why": "deca 系时段听这首，气质刚好贴合这一刻。", "album": "黄昏 · deca 系节目选曲，来自 落日飛車 Sunset Rollercoaster，在 Spotify 可听完整版（需 Premium）。"}, {"title": "我們一起離開吧", "artist": "my little airport", "id": "5HtnfNpC6FoeKIswjbML92", "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02f5c796e2ed36a383e5b24d3b", "slot": "夜里 · dream pop", "style": "港式独立", "why": "dream pop时段听这首，气质刚好贴合这一刻。", "album": "夜里 · dream pop节目选曲，来自 my little airport，在 Spotify 可听完整版（需 Premium）。"}, {"title": "美好的事可不可以發生在我身上", "artist": "康士坦的變化球", "id": "2K6FsIb0xBtc6NsNqmYej3", "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02a396df5e16daa0a5d171bf45", "slot": "夜里 · dream pop", "style": "独立 / 小众", "why": "dream pop时段听这首，气质刚好贴合这一刻。", "album": "夜里 · dream pop节目选曲，来自 康士坦的變化球，在 Spotify 可听完整版（需 Premium）。"}, {"title": "My Love Mine All Mine", "artist": "Mitski", "id": "3vkCueOmm7xQDoJ17W1Pm3", "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0234f21d3047d85440dfa37f10", "slot": "夜里 · dream pop", "style": "独立摇滚", "why": "dream pop时段听这首，气质刚好贴合这一刻。", "album": "夜里 · dream pop节目选曲，来自 Mitski，在 Spotify 可听完整版（需 Premium）。"}, {"title": "You So (Youth Soul)", "artist": "I Mean Us", "id": "7wxgVC5Zvno6HIQbFTNSjP", "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0246e3edd8c17dc1616571d272", "slot": "夜里 · dream pop", "style": "台湾独立 / shoegaze", "why": "dream pop时段听这首，气质刚好贴合这一刻。", "album": "夜里 · dream pop节目选曲，来自 I Mean Us，在 Spotify 可听完整版（需 Premium）。"}];
+const $=id=>document.getElementById(id);
+const track=$("track"),ruler=$("ruler"),needle=$("needle"),bubble=$("bubble");
+let idx=0,pos=0,vel=0,dragging=false,playing=false,controller=null,bubbleTimer=null;
+SONGS.forEach((s,i)=>{const d=document.createElement("div");d.className="poster";
+ d.innerHTML=`<img src="${s.cover}" alt=""><div class="cap">${s.title}<small>${s.artist}</small></div>`;
+ d.onclick=()=>{if(Math.abs(moved)<6){if(i===idx)togglePlay();else go(i,true)}};track.appendChild(d)});
+const posters=[...track.children];
+for(let i=0;i<97;i++){const t=document.createElement("i");t.style.height=(i%8===0?26:i%4===0?18:11)+"px";$("ticks").appendChild(t)}
+const ticks=[...$("ticks").children];
+for(let i=0;i<33;i++){const t=document.createElement("i");t.style.height=(10+Math.abs(Math.sin(i))*24)+"px";t.style.animationDelay=(i*0.05)+"s";$("mini").appendChild(t)}
+function beijing(){const p=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Shanghai",hour12:false,month:"short",day:"numeric",hour:"numeric",minute:"numeric"}).formatToParts(new Date());
+ const g=k=>p.find(x=>x.type===k).value;return{date:g("month")+" "+g("day"),mins:(+g("hour")%24)*60+(+g("minute"))}}
+$("date").textContent=beijing().date;
+const fmt=m=>{m=((Math.round(m)%1440)+1440)%1440;let h=Math.floor(m/60),ap=h<12?"AM":"PM";h=h%12||12;return h+":"+String(m%60).padStart(2,"0")+" "+ap};
+const songMin=i=>(i+0.5)/SONGS.length*1440;
+function showBubble(ms=2600){const s=SONGS[idx];bubble.textContent=fmt(songMin(idx))+" · "+s.title+" / "+s.artist;
+ bubble.classList.add("on");clearTimeout(bubbleTimer);bubbleTimer=setTimeout(()=>bubble.classList.remove("on"),ms)}
+function render(){
+ const w=244;let x=-pos*w;
+ if(pos<0)x=-pos*w*0.35; if(pos>SONGS.length-1)x=-(SONGS.length-1)*w-(pos-SONGS.length+1)*w*0.35;
+ track.style.transform=`translate3d(${x}px,-50%,0)`;
+ posters.forEach((p,i)=>{const d=Math.abs(i-pos),sc=Math.max(.72,1-d*.16);
+  p.style.transform=`scale(${sc})`;p.style.opacity=Math.max(.35,1-d*.3);p.classList.toggle("center",i===idx)});
+ const frac=((pos+0.5)/SONGS.length);needle.style.left=(frac*100)+"%";
+ ticks.forEach((t,i)=>{const d=Math.abs(i/96-frac);const boost=Math.max(0,1-d*14);
+  t.style.transform=`scaleY(${1+boost*0.9})`;t.style.opacity=.3+boost*.7});
+}
+function go(i,announce){idx=Math.max(0,Math.min(SONGS.length-1,i));target=idx;if(announce)showBubble();
+ if(playing)loadSong(idx)}
+let target=0;
+function loop(){if(!dragging){vel+=(target-pos)*0.09;vel*=0.78;pos+=vel;
+  const ni=Math.round(Math.max(0,Math.min(SONGS.length-1,pos)));
+  if(ni!==idx){idx=ni;showBubble();if(playing)loadSong(idx)}}
+ render();requestAnimationFrame(loop)}
+let startX=0,startPos=0,moved=0,lastX=0,lastT=0;
+const stage=$("stage");
+stage.addEventListener("pointerdown",e=>{dragging=true;moved=0;startX=lastX=e.clientX;startPos=pos;vel=0;stage.setPointerCapture(e.pointerId)});
+stage.addEventListener("pointermove",e=>{if(!dragging)return;moved=e.clientX-startX;
+ pos=startPos-moved/244;const now=performance.now();
+ vel=-(e.clientX-lastX)/244/Math.max(1,now-lastT)*16;lastX=e.clientX;lastT=now;
+ const ni=Math.round(Math.max(0,Math.min(SONGS.length-1,pos)));
+ if(ni!==idx){idx=ni;showBubble()}render()});
+stage.addEventListener("pointerup",()=>{dragging=false;target=Math.round(Math.max(0,Math.min(SONGS.length-1,pos+vel*4)));idx=target;showBubble();if(playing)loadSong(idx)});
+let rDrag=false;
+function rulerTo(e){const r=ruler.getBoundingClientRect();const f=Math.max(0,Math.min(.999,(e.clientX-r.left)/r.width));
+ pos=f*SONGS.length-0.5;const ni=Math.floor(f*SONGS.length);
+ if(ni!==idx){idx=ni;showBubble()}render()}
+ruler.addEventListener("pointerdown",e=>{rDrag=true;dragging=true;ruler.setPointerCapture(e.pointerId);rulerTo(e)});
+ruler.addEventListener("pointermove",e=>{if(rDrag)rulerTo(e)});
+ruler.addEventListener("pointerup",()=>{rDrag=false;dragging=false;target=idx;showBubble();if(playing)loadSong(idx)});
+ruler.addEventListener("dblclick",()=>{const m=beijing().mins;go(Math.floor(m/1440*SONGS.length),true)});
+function introHTML(s){return `<div class="lab">${s.slot}</div><h2>${s.title}</h2><div class="ar">${s.artist}</div>
+ <p><span class="lab">风格</span><br>${s.style}</p><p><span class="lab">推荐理由</span><br>${s.why}</p>
+ <p><span class="lab">专辑 / 节目简介</span><br>${s.album}</p>`}
+function loadSong(i){const s=SONGS[i];$("intro").innerHTML=introHTML(s);
+ if(controller){controller.loadUri("spotify:track:"+s.id);controller.play()}
+ else $("player").innerHTML=`<iframe src="https://open.spotify.com/embed/track/${s.id}?utm_source=generator" allow="autoplay;clipboard-write;encrypted-media;fullscreen;picture-in-picture" loading="lazy"></iframe>`}
+function togglePlay(){playing=!playing;document.body.classList.toggle("playing",playing);
+ if(playing)loadSong(idx);else{if(controller)controller.pause();$("player").innerHTML="";showBubble()}}
+$("playTri").onclick=togglePlay;
+window.onSpotifyIframeApiReady=api=>{const el=document.createElement("div");$("player").appendChild(el);
+ api.createController(el,{uri:"spotify:track:"+SONGS[idx].id,height:80},c=>{controller=c;
+  c.addListener("playback_update",e=>{const{duration,position,isPaused}=e.data;
+   if(playing&&duration&&position>duration-600&&!isPaused){let n;do{n=Math.floor(Math.random()*SONGS.length)}while(n===idx);go(n,true)}})})};
+// splash: wait posters + min hold, fade mid, usage last, then posters rise
+const start=Date.now();
+Promise.all(SONGS.map(s=>new Promise(r=>{const im=new Image();im.onload=im.onerror=r;im.src=s.cover})))
+.then(()=>{const wait=Math.max(0,5200-(Date.now()-start));
+ setTimeout(()=>{$("splashMid").style.transition="opacity 1s";$("splashMid").classList.add("fadeout");
+  document.querySelector(".tuning").classList.add("fadeout");$("mini").classList.add("fadeout");
+  setTimeout(()=>{$("usage").classList.add("fadeout");
+   setTimeout(()=>{$("splash").classList.add("fadeout");
+    setTimeout(()=>{$("splash").remove();$("app").classList.add("show");showBubble(8000)},650)},900)},700)},wait)});
+// init at Beijing now
+idx=Math.floor(beijing().mins/1440*SONGS.length);pos=target=idx;render();loop();
+setInterval(()=>{if(!playing&&!dragging&&Math.abs(target-idx)<.01){const m=beijing().mins;
+ const ni=Math.floor(m/1440*SONGS.length);if(ni!==idx)go(ni,false)}},60000);
+</script></body></html>
