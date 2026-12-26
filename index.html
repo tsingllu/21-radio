@@ -62,14 +62,14 @@ body.detail #stage{transform:none}
 body.detail .poster .cap{visibility:hidden}
 /* detail shrink/lift is JS transform-only (scale+translateY in render/loop):
    --ps, track top/padding/gap never change, so center x cannot wobble */
-body.detail .poster .glow{opacity:.35}
+body.detail .poster .glow{opacity:.5}
 body.detail .poster:not(.center) .glow{opacity:0}
 #track{position:absolute;top:calc(46% + 46px);left:0;display:flex;gap:calc(var(--ps)*.04);padding:0 calc(50% - var(--ps)/2);will-change:transform;backface-visibility:hidden}
 .poster{--fa:1;width:var(--ps);flex:none;text-align:center;position:relative;animation:float 5s ease-in-out infinite;will-change:transform;backface-visibility:hidden;transition:translate .55s ease,rotate .55s ease}
 .poster.center{animation:centerFloat 4.6s ease-in-out infinite}
 body.detail .poster.center{animation:detailFloat 5.2s ease-in-out infinite;rotate:0deg}
 @keyframes centerFloat{0%,100%{translate:0 -16px;rotate:-1deg}50%{translate:3px -4px;rotate:.8deg}}
-@keyframes detailFloat{0%,100%{translate:0 -9px;rotate:0deg}50%{translate:0 2px;rotate:0deg}}
+@keyframes detailFloat{0%,100%{translate:0 -7px;rotate:0deg}50%{translate:0 1px;rotate:0deg}}
 @keyframes float{0%,100%{translate:calc(var(--fa)*-3px) calc(var(--fa)*-14px);rotate:calc(var(--fa)*-1.5deg)}25%{translate:calc(var(--fa)*5px) calc(var(--fa)*-4px);rotate:calc(var(--fa)*.6deg)}50%{translate:calc(var(--fa)*3px) calc(var(--fa)*12px);rotate:calc(var(--fa)*1.4deg)}75%{translate:calc(var(--fa)*-5px) calc(var(--fa)*4px);rotate:calc(var(--fa)*-.5deg)}}
 .poster .glow{position:absolute;inset:4% 2%;width:96%;height:calc(var(--ps)*.92);object-fit:cover;filter:blur(34px) saturate(1.3);opacity:0;transition:opacity .55s;z-index:0;border-radius:12px}.poster.center .glow{opacity:.45}
 .poster .cover{width:var(--ps);height:var(--ps);object-fit:cover;border-radius:6px;box-shadow:0 18px 44px rgba(0,0,0,.28),inset 0 0 60px rgba(0,0,0,.35);display:block;position:relative;z-index:1}
@@ -79,18 +79,21 @@ body.detail .poster.center{animation:detailFloat 5.2s ease-in-out infinite;rotat
 .poster .cap .tag{font-size:12.5px;color:var(--mut);margin-top:5px}
 .poster.center .cap{opacity:1}
 body:after{content:"";position:fixed;inset:-20lvh 0;background:var(--bg);z-index:-2;pointer-events:none}
-#ambient{position:fixed;inset:-12lvh -20vw;z-index:-1;pointer-events:none;background-size:cover;background-position:center;filter:blur(90px) saturate(1.25) brightness(.55);opacity:.5;transition:opacity .8s}
-#intro{position:absolute;top:0;left:0;right:0;display:none;background:transparent;border:0;box-shadow:none;opacity:0;transform:translateY(8px);transition:opacity .45s,transform .45s;padding:calc(22px + env(safe-area-inset-top)) calc(20px + var(--safeR)) 18px calc(20px + var(--safeL));z-index:6;text-align:center;max-width:560px;margin:0 auto;width:100%}
-#intro .slot{font-size:11px;letter-spacing:.18em;color:var(--mut)}
-#intro h2{font-size:21px;font-weight:800;line-height:1.35;margin-top:8px}
-#intro .ar{color:var(--mut);margin-top:5px;font-size:14px}
-#intro .row{font-size:12.5px;line-height:1.55;overflow-wrap:anywhere;color:var(--mut);margin-top:9px;text-align:center}
-#intro .lab{letter-spacing:.22em;font-size:11px;font-weight:700;color:var(--fg35);margin-right:10px}
+#ambient{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:var(--bg)}
+#ambient .amb-layer{position:absolute;inset:-18lvh -24vw;background-size:cover;background-position:center;filter:blur(100px) saturate(1.45) brightness(.62) contrast(1.05);opacity:0;transform:scale(1.18);transition:opacity 1.4s ease,transform 2.4s ease;will-change:opacity,transform}
+#ambient .amb-layer.on{opacity:.72;transform:scale(1.08)}
+#ambient:after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 42%,rgba(13,11,10,.08),rgba(13,11,10,.42) 72%,rgba(13,11,10,.78)),linear-gradient(180deg,rgba(13,11,10,.74),rgba(13,11,10,.16) 34%,rgba(13,11,10,.24) 66%,rgba(13,11,10,.86))}
+#intro{position:absolute;top:0;left:0;right:0;display:none;background:transparent;border:0;box-shadow:none;opacity:0;transform:translateY(8px);transition:opacity .45s,transform .45s;padding:calc(30px + env(safe-area-inset-top)) calc(24px + var(--safeR)) 18px calc(24px + var(--safeL));z-index:6;text-align:center;max-width:560px;margin:0 auto;width:100%}
+#intro .slot{font-size:12px;letter-spacing:.28em;color:var(--mut);font-weight:500}
+#intro h2{font-size:26px;font-weight:900;line-height:1.3;margin-top:12px;letter-spacing:.02em}
+#intro .ar{color:var(--mut);margin-top:8px;font-size:16px;font-weight:500}
+#intro .row{font-size:14px;line-height:1.55;overflow-wrap:anywhere;color:rgba(242,242,242,.72);margin-top:14px;text-align:center}
+#intro .lab{letter-spacing:.3em;font-size:12px;font-weight:800;color:var(--fg35);margin-right:14px}
 body.detail #top,body.detail #playTri{opacity:0;pointer-events:none}
 body.detail #intro{display:block;opacity:1;transform:none}
-#player{position:fixed;left:50%;transform:translate(-50%,16px);width:min(448px,calc(100vw - 24px - var(--safeL) - var(--safeR)));height:152px;bottom:calc(12px + var(--safeB));z-index:20;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s,visibility .35s}
+#player{position:fixed;left:50%;transform:translate(-50%,16px);width:min(448px,calc(100vw - 24px - var(--safeL) - var(--safeR)));height:152px;bottom:calc(10px + var(--safeB));z-index:20;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s,visibility .35s;box-shadow:0 18px 50px rgba(0,0,0,.45)}
 body.playing #player{visibility:visible;opacity:1;transform:translate(-50%,0);pointer-events:auto}
-#player{background:#282828;border-radius:12px;overflow:hidden}#player iframe{width:100%;height:100%;border:0;border-radius:12px;display:block;visibility:hidden}#player.ready iframe{visibility:visible}#cardWait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.55);font-size:12px;letter-spacing:.2em}#player.ready #cardWait{display:none}
+#player{background:#282828;border-radius:16px;overflow:hidden}#player iframe{width:100%;height:100%;border:0;border-radius:16px;display:block;visibility:hidden}#player.ready iframe{visibility:visible}#cardWait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.55);font-size:12px;letter-spacing:.2em}#player.ready #cardWait{display:none}
 
 </style></head><body>
 <div id="splash">
@@ -102,7 +105,7 @@ body.playing #player{visibility:visible;opacity:1;transform:translate(-50%,0);po
  </div>
  <div class="splash-bot"><div id="usage">每天按北京时间八个时段更新推荐，推过的歌不再重复<br>滑动海报切歌，点海报播放，再点一下停止<br>拖动上方刻度尺调到一天里的某个时刻，双击回到现在<br>点海报上方的小三角，从这首开始随机连播</div></div>
 </div>
-<div id="ambient"></div>
+<div id="ambient"><div class="amb-layer"></div><div class="amb-layer"></div></div>
 <button id="todayBtn" aria-label="今日歌单">TODAY</button>
 <div id="todayPanel" role="dialog" aria-label="今日电台歌单">
  <header><h2>TODAY</h2><button id="todayClose" aria-label="关闭">×</button></header>
@@ -204,7 +207,13 @@ const centeredIdx=()=>Math.max(0,Math.min(SONGS.length-1,Math.round(pos)));
 const posMin=()=>Math.max(0,Math.min(1439,Math.round((needlePos+0.5)*60))); // needle x -> exact minute, every frame
 let bubbleKey="";
 function updateBubble(){idx=Math.max(0,Math.min(SONGS.length-1,Math.floor(needlePos+0.5)));const s=SONGS[idx],key=fmt(posMin())+"|"+idx;
- if(updateBubble._ai!==idx){updateBubble._ai=idx;const amb=$("ambient");if(amb)amb.style.backgroundImage=`url("${s.cover}")`}
+ if(updateBubble._cover!==s.cover){updateBubble._cover=s.cover;
+  const layers=document.querySelectorAll("#ambient .amb-layer");
+  if(layers.length===2){const cur=layers[0].classList.contains("on")?0:1,next=1-cur;
+   layers[next].style.backgroundImage=`url("${s.cover}")`;
+   // force style flush so the new layer fades in over the old one
+   void layers[next].offsetWidth;
+   layers[next].classList.add("on");layers[cur].classList.remove("on")}}
  if(key!==bubbleKey){bubbleKey=key;bubble.innerHTML="<b>"+fmt(posMin())+" · "+s.title+"</b><span>"+s.artist+"</span>"}}
 function showBubble(ms=2600){updateBubble();
  bubble.classList.add("on");clearTimeout(bubbleTimer);bubbleTimer=setTimeout(()=>bubble.classList.remove("on"),ms)}
