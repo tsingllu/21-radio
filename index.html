@@ -1,11 +1,14 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0d0b0a">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f6f3">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d0b0a">
 <title>21的再殺一個人 Radio</title>
 <style>
-:root{--bg:#0d0b0a;--fg:#f2f2f2;--fg35:rgba(242,242,242,.35);--mut:rgba(242,242,242,.55);--surface2:rgba(242,242,242,.07);--border:rgba(242,242,242,.14);--ps:clamp(200px,min(68vw,50vh),340px);--topPad:calc(20px + env(safe-area-inset-top));--safeL:env(safe-area-inset-left);--safeR:env(safe-area-inset-right);--safeB:env(safe-area-inset-bottom)}
+/* follow system light/dark like the space: light #f6f6f3 / dark #0d0b0a */
+:root{color-scheme:light dark;--bg:#f6f6f3;--fg:#171512;--fg35:rgba(23,21,18,.35);--mut:rgba(23,21,18,.55);--surface2:rgba(23,21,18,.06);--border:rgba(23,21,18,.14);--bubbleBg:rgba(255,255,255,.52);--bubbleBorder:rgba(23,21,18,.10);--glassBg:rgba(255,255,255,.38);--glassBorder:rgba(23,21,18,.08);--tick:rgba(23,21,18,.9);--needle:rgba(23,21,18,.95);--needleGlow:rgba(23,21,18,.25);--row:rgba(23,21,18,.72);--ambBright:1.08;--ambSat:1.25;--ambA:rgba(246,246,243,.10);--ambB:rgba(246,246,243,.48);--ambC:rgba(246,246,243,.82);--ambD:rgba(246,246,243,.78);--ambE:rgba(246,246,243,.18);--ambF:rgba(246,246,243,.28);--ambG:rgba(246,246,243,.90);--ps:clamp(200px,min(68vw,50vh),340px);--topPad:calc(20px + env(safe-area-inset-top));--safeL:env(safe-area-inset-left);--safeR:env(safe-area-inset-right);--safeB:env(safe-area-inset-bottom)}
+@media (prefers-color-scheme:dark){:root{--bg:#0d0b0a;--fg:#f2f2f2;--fg35:rgba(242,242,242,.35);--mut:rgba(242,242,242,.55);--surface2:rgba(242,242,242,.07);--border:rgba(242,242,242,.14);--bubbleBg:rgba(28,28,30,.52);--bubbleBorder:rgba(255,255,255,.20);--glassBg:rgba(255,255,255,.045);--glassBorder:rgba(255,255,255,.07);--tick:rgba(242,242,242,.9);--needle:rgba(255,255,255,.95);--needleGlow:rgba(255,255,255,.45);--row:rgba(242,242,242,.72);--ambBright:.62;--ambSat:1.45;--ambA:rgba(13,11,10,.08);--ambB:rgba(13,11,10,.42);--ambC:rgba(13,11,10,.78);--ambD:rgba(13,11,10,.74);--ambE:rgba(13,11,10,.16);--ambF:rgba(13,11,10,.24);--ambG:rgba(13,11,10,.86)}}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg);height:100lvh;min-height:100lvh}body{position:fixed;inset:0;width:100%;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;height:100lvh;min-height:100lvh;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-text-size-adjust:100%;overscroll-behavior:none}img{-webkit-user-drag:none;user-drag:none}
 #splash{position:fixed;left:0;right:0;top:0;height:100dvh;background:var(--bg);z-index:50;display:grid;grid-template-rows:1.18fr auto .82fr;text-align:center}
@@ -44,15 +47,15 @@ body.detail #todayBtn{opacity:0;pointer-events:none}
 .todayRow a{font-size:11px;color:var(--mut);text-decoration:none;flex:none}
 #todayNote{font-size:11px;line-height:18px;color:var(--mut);margin-top:12px}
 #date{font-size:10px;letter-spacing:.32em;font-weight:500;text-align:center;color:var(--mut);text-transform:uppercase}
-#bubbleWrap{position:relative;height:58px;width:min(86vw,560px);margin:14px auto 0}#bubble{position:absolute;top:0;will-change:transform,opacity;left:0;transform:translate3d(-50%,0,0);white-space:nowrap;max-width:calc(100vw - 32px - var(--safeL) - var(--safeR));overflow:hidden;text-overflow:ellipsis;text-align:left;background:rgba(28,28,30,.52);-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);border:1px solid rgba(255,255,255,.20);border-radius:14px;padding:9px 16px;box-shadow:0 10px 30px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.22);opacity:0;transition:opacity .6s}
+#bubbleWrap{position:relative;height:58px;width:min(86vw,560px);margin:14px auto 0}#bubble{position:absolute;top:0;will-change:transform,opacity;left:0;transform:translate3d(-50%,0,0);white-space:nowrap;max-width:calc(100vw - 32px - var(--safeL) - var(--safeR));overflow:hidden;text-overflow:ellipsis;text-align:left;background:var(--bubbleBg);-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);border:1px solid var(--bubbleBorder);border-radius:14px;padding:9px 16px;box-shadow:0 10px 30px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.22);opacity:0;transition:opacity .6s}
 #bubble b{font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis}
 #bubble span{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;color:var(--mut);margin-top:2px}
 #bubble.on{opacity:1}
 #ruler{position:relative;height:46px;width:min(86vw,560px);margin:14px auto 0;touch-action:none;cursor:pointer}
-#ruler:before{content:"";position:absolute;left:-10px;right:-10px;bottom:2px;height:42px;border-radius:14px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.10);pointer-events:none}
+#ruler:before{content:"";position:absolute;left:-10px;right:-10px;bottom:2px;height:42px;border-radius:14px;background:var(--glassBg);border:1px solid var(--glassBorder);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.10);pointer-events:none}
 #ticks{position:absolute;left:0;right:0;bottom:12px;height:34px;display:flex;align-items:flex-end;justify-content:space-between}
-#ticks i{display:block;width:1px;flex:none;background:rgba(242,242,242,.9);opacity:.22;transform-origin:bottom;will-change:transform,opacity}
-#needle{position:absolute;bottom:12px;left:0;width:2px;height:34px;background:rgba(255,255,255,.95);box-shadow:0 0 10px rgba(255,255,255,.45);transform:translate3d(-1px,0,0);transform-origin:bottom;will-change:transform,opacity;z-index:2}
+#ticks i{display:block;width:1px;flex:none;background:var(--tick);opacity:.22;transform-origin:bottom;will-change:transform,opacity}
+#needle{position:absolute;bottom:12px;left:0;width:2px;height:34px;background:var(--needle);box-shadow:0 0 10px var(--needleGlow);transform:translate3d(-1px,0,0);transform-origin:bottom;will-change:transform,opacity;z-index:2}
 #needle:after{content:"";position:absolute;bottom:-11px;left:50%;transform:translateX(-50%);border:4px solid transparent;border-bottom-color:var(--fg)}
 #playTri{position:absolute;left:50%;top:300px;transform:translate(-50%,-50%);background:none;border:0;color:var(--fg);cursor:pointer;padding:10px;z-index:120;opacity:0;transition:opacity .5s;line-height:0}#playTri.placed{opacity:1}
 #stage{flex:1;position:relative;z-index:1;overflow:visible;touch-action:none;cursor:grab;transition:transform .6s}
@@ -81,14 +84,14 @@ body.detail .poster.center{animation:detailFloat 5.2s ease-in-out infinite;rotat
 .poster.center .cap{opacity:1}
 body:after{content:"";position:fixed;inset:-20lvh 0;background:var(--bg);z-index:-2;pointer-events:none}
 #ambient{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:var(--bg)}
-#ambient .amb-layer{position:absolute;inset:-18lvh -24vw;background-size:cover;background-position:center;filter:blur(100px) saturate(1.45) brightness(.62) contrast(1.05);opacity:0;transform:scale(1.10);transition:transform 2.4s ease;will-change:opacity,transform}
+#ambient .amb-layer{position:absolute;inset:-18lvh -24vw;background-size:cover;background-position:center;filter:blur(100px) saturate(var(--ambSat)) brightness(var(--ambBright)) contrast(1.05);opacity:0;transform:scale(1.10);transition:transform 2.4s ease;will-change:opacity,transform}
 #ambient .amb-layer.on{transform:scale(1.08)}
-#ambient:after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 42%,rgba(13,11,10,.08),rgba(13,11,10,.42) 72%,rgba(13,11,10,.78)),linear-gradient(180deg,rgba(13,11,10,.74),rgba(13,11,10,.16) 34%,rgba(13,11,10,.24) 66%,rgba(13,11,10,.86))}
+#ambient:after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 42%,var(--ambA),var(--ambB) 72%,var(--ambC)),linear-gradient(180deg,var(--ambD),var(--ambE) 34%,var(--ambF) 66%,var(--ambG))}
 #intro{position:absolute;top:0;left:0;right:0;display:none;background:transparent;border:0;box-shadow:none;opacity:0;transform:translateY(8px);transition:opacity .45s,transform .45s;padding:calc(30px + env(safe-area-inset-top)) calc(24px + var(--safeR)) 18px calc(24px + var(--safeL));z-index:6;text-align:center;max-width:560px;margin:0 auto;width:100%}
 #intro .slot{font-size:12px;letter-spacing:.28em;color:var(--mut);font-weight:500}
 #intro h2{font-size:26px;font-weight:900;line-height:1.3;margin-top:12px;letter-spacing:.02em}
 #intro .ar{color:var(--mut);margin-top:8px;font-size:16px;font-weight:500}
-#intro .row{font-size:14px;line-height:1.55;overflow-wrap:anywhere;color:rgba(242,242,242,.72);margin-top:14px;text-align:center}
+#intro .row{font-size:14px;line-height:1.55;overflow-wrap:anywhere;color:var(--row);margin-top:14px;text-align:center}
 #intro .lab{letter-spacing:.3em;font-size:12px;font-weight:800;color:var(--fg35);margin-right:14px}
 body.detail #top,body.detail #playTri{opacity:0;pointer-events:none}
 body.detail #intro{display:block;opacity:1;transform:none}
@@ -327,7 +330,7 @@ function destroyFrame(){clearTimeout(insertTimer);insertTimer=null;
  if(currentFrame){currentFrame.onload=null;currentFrame.remove();currentFrame=null}
  $("spotifyMount").replaceChildren();hideCard()}
 function scheduleDragLoad(i){clearTimeout(dragLoadTimer);
- dragLoadTimer=setTimeout(()=>{if(playing&&dragging&&idx===i&&targetIdx!==i)loadSong(i)},300)}
+ dragLoadTimer=setTimeout(()=>{if(playing&&dragging&&idx===i&&targetIdx!==i)loadSong(i)},200)}
 function loadSong(i){targetIdx=i;const seq=++playSeq;
  $("intro").innerHTML=introHTML(SONGS[i]);endedKey="";
  destroyFrame(); // old card gone immediately, cannot mismatch the poster
