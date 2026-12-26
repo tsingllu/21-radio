@@ -40,8 +40,8 @@ body.playing #login{opacity:0;pointer-events:none}
 #stage:active{cursor:grabbing}
 body.playing #stage{transform:none}
 body.playing .poster .cap{opacity:0!important}
-body.playing #track{top:43%}
-#track{position:absolute;top:46%;transition:top .55s cubic-bezier(.22,1,.36,1);left:0;display:flex;gap:calc(var(--ps)*.04);padding:0 calc(50vw - var(--ps)/2);will-change:transform}
+body.playing #track{top:calc(43% + 46px)}
+#track{position:absolute;top:calc(46% + 46px);transition:top .55s cubic-bezier(.22,1,.36,1);left:0;display:flex;gap:calc(var(--ps)*.04);padding:0 calc(50vw - var(--ps)/2);will-change:transform}
 .poster{--fa:1;width:var(--ps);flex:none;text-align:center;position:relative;animation:float 5s ease-in-out infinite;will-change:transform,translate,rotate}
 @keyframes float{0%,100%{translate:calc(var(--fa)*-3px) calc(var(--fa)*-14px);rotate:calc(var(--fa)*-1.5deg)}25%{translate:calc(var(--fa)*5px) calc(var(--fa)*-4px);rotate:calc(var(--fa)*.6deg)}50%{translate:calc(var(--fa)*3px) calc(var(--fa)*12px);rotate:calc(var(--fa)*1.4deg)}75%{translate:calc(var(--fa)*-5px) calc(var(--fa)*4px);rotate:calc(var(--fa)*-.5deg)}}
 .poster .glow{position:absolute;inset:4% 2%;width:96%;height:calc(var(--ps)*.92);object-fit:cover;filter:blur(34px) saturate(1.3);opacity:.45;z-index:0;border-radius:12px}
@@ -193,7 +193,7 @@ function loadSong(i){const s=SONGS[i];$("intro").innerHTML=introHTML(s);
  if(controller){controller.loadUri("spotify:track:"+s.id);controller.play()}
  else $("player").innerHTML=`<iframe src="https://open.spotify.com/embed/track/${s.id}?utm_source=generator&theme=0" allow="autoplay;clipboard-write;encrypted-media;fullscreen;picture-in-picture" loading="lazy"></iframe>`}
 function togglePlay(){playing=!playing;document.body.classList.toggle("playing",playing);
- if(playing)loadSong(idx);else{if(controller)controller.pause();$("player").innerHTML="";showBubble();setTimeout(placePlay,450)}}
+ placePlay();if(playing)loadSong(idx);else{if(controller)controller.pause();$("player").innerHTML="";showBubble();setTimeout(placePlay,450)}}
 $("playTri").onclick=togglePlay;
 window.onSpotifyIframeApiReady=api=>{const el=document.createElement("div");$("player").appendChild(el);
  api.createController(el,{uri:"spotify:track:"+SONGS[idx].id,height:152},c=>{controller=c;
@@ -207,7 +207,13 @@ Promise.all(SONGS.map(s=>new Promise(r=>{const im=new Image();im.onload=im.onerr
   setTimeout(()=>{$("usage").classList.add("fadeout");
    setTimeout(()=>{$("splash").remove();$("app").classList.add("show");placePlay();setTimeout(placePlay,950);showBubble(8000)},950)},1050)},wait)});
 function placePlay(){const r=ruler.getBoundingClientRect(),st=$("stage").getBoundingClientRect();
- const posterTop=st.top+st.height*.46-posters[0].offsetHeight/2-46;
+ const pct=document.body.classList.contains("playing")?.43:.46,h=posters[0].offsetHeight;
+ const centerOld=st.top+st.height*pct;
+ // 海报与播放键整体下移46px：下移后播放键到海报的距离与原来相同，
+ // 且刻度尺到播放键的距离与之相等；小屏时下移量收至标题不溢出底部为止
+ const shift=Math.max(0,Math.min(46,st.bottom-12-(centerOld+h/2)));
+ track.style.top=`calc(${pct*100}% + ${shift}px)`;
+ const posterTop=centerOld+shift-h/2;
  $("playTri").style.top=((r.bottom+posterTop)/2)+"px"}
 addEventListener("resize",placePlay);
 // init at Beijing now
