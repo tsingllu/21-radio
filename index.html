@@ -373,13 +373,16 @@ function detailGeometry(){ // poster fully below intro, gaps to intro + card
  const introBottom=introEl.getBoundingClientRect().bottom;
  const cardTop=innerHeight-14-152-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--safeB"))||0);
  const avail=cardTop-18-(introBottom+18);
- // centre poster ~78vw actual (render adds 1.065 centre factor), capped by vertical room
- detailScaleTarget=Math.max(.7,Math.min(1.3,(innerWidth*.78)/(ps*1.065),avail/(ps*1.065)));
+ // centre poster ~68vw actual (render adds 1.065 centre factor), capped by vertical room;
+ // neighbours stay exposed at the edges, poster sits lower (62% toward the card)
+ detailScaleTarget=Math.max(.62,Math.min(1.1,(innerWidth*.68)/(ps*1.065),avail/(ps*1.065)));
  const half=ps*detailScaleTarget*1.065/2;
- const centerY=Math.max(introBottom+18+half,Math.min(cardTop-18-half,(introBottom+18+cardTop-18)/2));
+ const topY=introBottom+18+half,botY=cardTop-18-half;
+ const centerY=Math.max(topY,Math.min(botY,topY+(botY-topY)*.62));
  const baseCenterY=stageEl.getBoundingClientRect().top+stageEl.offsetHeight*.46+52-33; // track center - cap offset
  liftTarget=centerY-baseCenterY-33*(1-detailScaleTarget)} // scale origin is poster element center (incl. cap)
 function enterDetail(){document.body.classList.remove("settling");document.body.classList.add("detail");
+ pos=target=idx;vel=0;needleTarget=idx; // centred poster = intro/card song, never a neighbour
  $("intro").innerHTML=introHTML(SONGS[idx]);detailGeometry();updatePlayTri();placePlay();
  if(playing&&targetIdx!==idx)loadSong(idx)} // card always rebuilt for the centered poster
 function startPlay(i,detail){
