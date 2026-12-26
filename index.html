@@ -27,7 +27,7 @@ html{background:var(--bg);height:100lvh;min-height:100lvh}body{position:fixed;in
 #app{position:fixed;left:0;right:0;top:0;height:100dvh;overflow:hidden;display:flex;flex-direction:column;opacity:0;transform:translateY(26px);transition:opacity .45s,transform .45s}
 #app.show{opacity:1;transform:none}
 #top{padding:var(--topPad) calc(16px + var(--safeR)) 0 calc(16px + var(--safeL));text-align:center;transition:opacity .35s;max-height:244px;transform:translateY(18px)}
-#todayBtn{position:absolute;top:calc(14px + env(safe-area-inset-top));right:calc(16px + var(--safeR));padding:7px 10px;font-size:10px;letter-spacing:.22em;color:var(--fg);background:var(--surface2);border:1px solid var(--border);border-radius:999px;z-index:40;cursor:pointer;font-family:inherit;transition:opacity .5s}
+#todayBtn{position:absolute;top:calc(8px + env(safe-area-inset-top));right:calc(12px + var(--safeR));padding:4px 7px;font-size:8.5px;line-height:1;letter-spacing:.14em;color:var(--fg);background:var(--surface2);border:1px solid var(--border);border-radius:999px;z-index:40;cursor:pointer;font-family:inherit;transition:opacity .5s}
 body.detail #todayBtn{opacity:0;pointer-events:none}
 #todayPanel{position:fixed;inset:0;z-index:60;background:var(--bg);color:var(--fg);display:none;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) calc(20px + var(--safeR)) calc(18px + var(--safeB)) calc(20px + var(--safeL))}
 #todayPanel.open{display:flex}
