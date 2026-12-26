@@ -120,23 +120,55 @@ body.playing #player{visibility:visible;opacity:1;transform:translate(-50%,0);po
 <div id="player"><div id="cardWait">正在调频…</div><div id="spotifyMount" style="position:absolute;inset:0"></div></div>
 <script src="daily.js"></script>
 <script>
-// ===== 每日曲目配置（提前一天替换这一整块即可）=====
-// 不再缓存 168 首歌池，网站只带当天 24 首；卡片点播时才新建。
-// 替换方式二选一：
-// 1) 直接把下面 FALLBACK_DAILY_CONFIG 换成第二天的 {date,dateLabel,songs:[24首]}；
-// 2) 在同目录放 daily.js，内容为 window.RADIO_DAILY_CONFIG={date,dateLabel,songs:[24首]}，
-//    页面会优先用它（没有 daily.js 时自动用下面这份）。
+// ===== 每日曲目配置（可提前缓存多天，北京时间 0 点自动切换）=====
+// 不缓存歌曲音频，卡片点播时才新建；这里只提前写入多天的曲目信息。
+// 提前给歌单后，把新一天的 {date,dateLabel,songs:[24首]} 追加到
+// FALLBACK_DAILY_CONFIGS 数组即可，不用等到当天再上传：页面打开时按
+// 北京时间选当天曲目，页面开着跨过 0 点也会自动切到新一天。
+// 也可在同目录 daily.js 写 window.RADIO_DAILY_CONFIGS=[{date,...},{date,...}]
+// 或 { "2026-12-27": {dateLabel,songs:[24首]} }（同日期优先于内置配置）；
+// 旧的单日 window.RADIO_DAILY_CONFIG={date,dateLabel,songs} 仍兼容。
+// 某天没写曲目时沿用最近一天的，不会空白。
 // 每首字段：title, artist, id(Spotify track id), cover, slot, style, why, album, dur(秒，可选)。
 const FALLBACK_DAILY_CONFIG={"date":"2026-12-26","dateLabel":"Dec 26","songs":[{"title":"Levitation","artist":"Beach House","id":"7aciebfpMZffzCTSg9rLIZ","slot":"凌晨 · 躺着听","style":"dream pop","cover":"https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02d1430224d631eaa5954f13c9","why":"Beach House 的 dream pop，冬夜星空一样。","album":"Depression Cherry","dur":355},{"title":"Apocalypse","artist":"Cigarettes After Sex","id":"1oAwsWBovWRIp7qLMGPIet","slot":"凌晨 · 躺着听","style":"dream pop","cover":"https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02dfed999f959177dfc4f33cdc","why":"事后烟的暗色浪漫，失眠专用。","album":"Cigarettes After Sex","dur":290},{"title":"K.","artist":"Cigarettes After Sex","id":"2xGjfbXZnI8uQDhukoQURQ","slot":"凌晨 · 躺着听","style":"dream pop","cover":"https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02dfed999f959177dfc4f33cdc","why":"事后烟的暗色浪漫，失眠专用。","album":"Cigarettes After Sex","dur":320},{"title":"擱淺的人","artist":"康士坦的變化球","id":"0pevvkZvFNXLGRNombPn6I","slot":"深夜 · 失眠","style":"台湾独立","cover":"https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02a59943b2b4850c237ed70038","why":"文艺小众、暗色冬夜气质，失眠时段听刚好，不选大热门口水歌。","album":"擱淺的人","dur":272},{"title":"暗流","artist":"Sorry Youth","id":"2JZtLMTPaS2HCf2T9FVDc6","slot":"深夜 · 失眠","style":"台湾独立","cover":"https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0235e5006b2feb63723bdb7118","why":"文艺小众、暗色冬夜气质，失眠时段听刚好，不选大热门口水歌。","album":"兄弟沒夢不應該","dur":433},{"title":"Washing Machine Heart","artist":"Mitski","id":"3jjsRKEsF42ccXf8kWR3nu","slot":"深夜 · 失眠","style":"独立摇滚","cover":"https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02c428f67b4a9b7e1114dfc117","why":"Mitski 的爱而不得和自嘲，丧得高级。","album":"Be the Cowboy","dur":128},{"title":"傳道的人","artist":"Shallow Levée","id":"0ceX54f53AAuE9UWDgcvVO","slot":"清晨 · 醒来","style":"台湾独立","cover":"https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e026156096642ba82173ad6c2eb","why":"文艺小众、暗色冬夜气质，醒来时段听刚好，不选大热门口水歌。","album":"不完整的村莊","dur":298},{"title":"不要煩","artist":"Shallow Levée","id":"4agWmkaREyGIj9LnAzwurZ","slot":"清晨 · 醒来","style":"台湾独立","cover":"https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e029c8a16077539dda230f06774","why":"文艺小众、暗色冬夜气质，醒来时段听刚好，不选大热门口水歌。","album":"不要煩","dur":308},{"title":"冬天再去見你","artist":"DSPS","id":"4FmG0AFXErO75IH1LgDqll","slot":"清晨 · 醒来","style":"台湾独立","cover":"https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02259993e9baa3586b1b130c23","why":"文艺小众、暗色冬夜气质，醒来时段听刚好，不选大热门口水歌。","album":"時間的產物","dur":330},{"title":"良夜","artist":"At17","id":"0Zs6p0ZWcrSYMKE251Mu93","slot":"上午 · 港式 indie","style":"港式独立","cover":"https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02168223ffc84269e2c76883ef","why":"At17 的清冷港式 indie，小众文艺。","album":"Everybody sings at17新曲+精選30首","dur":270},{"title":"最難唱的情歌","artist":"At17","id":"6LMRfMFk97tM79lWJYTdAW","slot":"上午 · 港式 indie","style":"港式独立","cover":"https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02b14fef74c0afe9287b768ccc","why":"At17 的清冷港式 indie，小众文艺。","album":"Threesome","dur":205},{"title":"樹木真美","artist":"Serrini","id":"4mA8ZUDa3NOHMyaPeaDhfU","slot":"上午 · 港式 indie","style":"港式独立","cover":"https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e020fbe90669bfe333798634b2d","why":"Serrini 的港式文艺，优雅又丧。","album":"Rage in Peace","dur":244},{"title":"彼個所在","artist":"Waa Wei","id":"1WHzHtbCV4OoB0TLgG7eMD","slot":"中午 · 慢慢来","style":"台湾独立","cover":"https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02a4f97d1af8eb778ca070e6af","why":"文艺小众、暗色冬夜气质，慢慢来时段听刚好，不选大热门口水歌。","album":"藏著並不等於遺忘","dur":308},{"title":"我把我的青春給你","artist":"Good Band","id":"6fbTQfucfhZQ4UHhNd27Bm","slot":"中午 · 慢慢来","style":"台湾独立","cover":"https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e0217e3c4ac62176937fc7e8acb","why":"文艺小众、暗色冬夜气质，慢慢来时段听刚好，不选大热门口水歌。","album":"我把我的青春給你","dur":243},{"title":"Letting Go","artist":"Tanya Chua","id":"6FSOibqLCbhFrmGdqMbwiZ","slot":"中午 · 慢慢来","style":"华语流行","cover":"https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0237cd69f07c426e040540061f","why":"文艺小众、暗色冬夜气质，慢慢来时段听刚好，不选大热门口水歌。","album":"說到愛","dur":263},{"title":"電火王","artist":"Amazing Show","id":"17SLDiuINZll0JcJnIEJtB","slot":"下午 · 晒太阳","style":"台湾独立","cover":"https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e020f90f928187a5fa99f9a4608","why":"文艺小众、暗色冬夜气质，晒太阳时段听刚好，不选大热门口水歌。","album":"電火王","dur":303},{"title":"海上的人","artist":"Fire EX.","id":"73s09aH2HoOLM0e3mcmoLe","slot":"下午 · 晒太阳","style":"台湾独立","cover":"https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e029ddf8d11daeb9ddbc5d75d9a","why":"文艺小众、暗色冬夜气质，晒太阳时段听刚好，不选大热门口水歌。","album":"進擊下半場","dur":246},{"title":"每次你走的時分","artist":"my little airport","id":"6i8z0tElGO6Ye3Bk7nW496","slot":"下午 · 晒太阳","style":"港式独立","cover":"https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02d338f28800220e70fd760b03","why":"港式独立的丧和日常感，是这个电台的底色，冬夜里听最对。","album":"SABINA之淚","dur":184},{"title":"春天游泳","artist":"deca joins","id":"7Bkqrh3AQsfvNIBFTidQWT","slot":"黄昏 · deca 系","style":"台湾独立","cover":"https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0295f8be525bc250469a101435","why":"deca joins 的黄昏海浪感，散去的时候最适合。","album":"浴室","dur":277},{"title":"巫堵","artist":"deca joins","id":"6CxQsBfTmhx0RsoJoV8hH7","slot":"黄昏 · deca 系","style":"台湾独立","cover":"https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e0295f8be525bc250469a101435","why":"deca joins 的黄昏海浪感，散去的时候最适合。","album":"浴室","dur":210},{"title":"夜間獨白","artist":"deca joins","id":"1IcV5BAKb4OeR4zuenTgeP","slot":"黄昏 · deca 系","style":"台湾独立","cover":"https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02199956c598da4deba2b38ba6","why":"deca joins 的黄昏海浪感，散去的时候最适合。","album":"Go Slow","dur":248},{"title":"Wild","artist":"Beach House","id":"23nIqNfEOOoTJaOfGjbRw5","slot":"夜里 · dream pop","style":"dream pop","cover":"https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02fab2fadd4f2b3e54f8bfbc26","why":"Beach House 的 dream pop，冬夜星空一样。","album":"Bloom","dur":298},{"title":"Halah","artist":"Mazzy Star","id":"6JuEshIRliNXRU1LXctRjZ","slot":"夜里 · dream pop","style":"dream pop","cover":"https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02afce4c9cd3313302c0a16ed1","why":"Mazzy Star 的迷幻孤独，Fade Into You 的底色。","album":"She Hangs Brightly","dur":196},{"title":"Blue Flower","artist":"Mazzy Star","id":"6Rz4b1XPWPquE1h2Uup29S","slot":"夜里 · dream pop","style":"dream pop","cover":"https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02afce4c9cd3313302c0a16ed1","why":"Mazzy Star 的迷幻孤独，Fade Into You 的底色。","album":"She Hangs Brightly","dur":215}]};
-const _extDaily=(typeof window!=="undefined"&&window.RADIO_DAILY_CONFIG)||null;
+const FALLBACK_DAILY_CONFIGS=[FALLBACK_DAILY_CONFIG];
+function beijing(){const now=new Date();
+ const p=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(now);
+ const g=k=>p.find(x=>x.type===k).value;
+ const key=g("year")+"-"+g("month")+"-"+g("day");
+ const label=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+g("month")-1]+" "+(+g("day"));
+ const bjMs=now.getTime()+8*3600*1000; // Asia/Shanghai = UTC+8, no DST
+ return{key,date:label,mins:(+g("hour")%24)*60+(+g("minute")),msToMidnight:86400000-(bjMs%86400000)}}
 const _validDaily=c=>!!(c&&Array.isArray(c.songs)&&c.songs.length===24&&c.songs.every(x=>x&&x.title&&x.artist&&x.id&&x.cover));
-const DAILY_CONFIG=_validDaily(_extDaily)?_extDaily:FALLBACK_DAILY_CONFIG;
+const _dateLabelOf=key=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(key||"");
+ return m?["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+m[2]-1]+" "+(+m[3]):beijing().date};
+function _dailyEntries(src){ // array | {date:{...}} map | single {date,songs}
+ if(!src)return[];
+ if(Array.isArray(src))return src;
+ if(Array.isArray(src.songs))return[src];
+ return Object.entries(src).map(([date,cfg])=>({date,...cfg}))}
+const _dailyByDate=new Map();
+for(const cfg of[..._dailyEntries(FALLBACK_DAILY_CONFIGS),
+ ...(typeof window!=="undefined"?_dailyEntries(window.RADIO_DAILY_CONFIGS):[]),
+ ...(typeof window!=="undefined"?_dailyEntries(window.RADIO_DAILY_CONFIG):[])]){
+ if(!_validDaily(cfg))continue;
+ const date=/^\d{4}-\d{2}-\d{2}$/.test(cfg.date||"")?cfg.date:beijing().key;
+ _dailyByDate.set(date,{...cfg,date,dateLabel:cfg.dateLabel||_dateLabelOf(date)})}
+function _pickDaily(key){ // exact day, else latest past day, else earliest future day
+ const dates=[..._dailyByDate.keys()].sort();
+ if(!dates.length)return FALLBACK_DAILY_CONFIG;
+ const past=dates.filter(d=>d<=key);
+ return _dailyByDate.get(past.length?past[past.length-1]:dates[0])}
+let DAILY_CONFIG=_pickDaily(beijing().key);
+let activeDateKey=beijing().key;
+const activeDateLabel=()=>DAILY_CONFIG.date===beijing().key?(DAILY_CONFIG.dateLabel||beijing().date):beijing().date;
 const STYLE_EN={"dream pop":"Dream pop","台湾独立":"Taiwan indie","港式独立":"Hong Kong indie","港式 indie":"Hong Kong indie","独立":"Indie","独立摇滚":"Indie rock","日式抒情":"Japanese ballad","日系抒情":"Japanese ballad","华语抒情":"Mandopop ballad","暗色 R&B":"Dark R&B","港式梦幻":"Hong Kong dream pop","另类摇滚":"Alternative rock","暗色流行":"Dark pop","韩式抒情":"Korean ballad","独立流行":"Indie pop","流行抒情":"Pop ballad","港式流行":"Hong Kong pop","华语独立":"Mandarin indie","独立民谣":"Indie folk","港式 R&B":"Hong Kong R&B","华语流行":"Mandopop","独立电子":"Indie electronic"};
 const SLOT_EN={"凌晨 · 躺着听":"Late Night Session","深夜 · 失眠":"Insomnia Session","清晨 · 醒来":"Morning Session","上午 · 港式 indie":"Hong Kong Indie Session","中午 · 慢慢来":"Slow Noon Session","下午 · 晒太阳":"Afternoon Session","黄昏 · deca 系":"deca joins Session","夜里 · dream pop":"Dream Pop Session"};
 const WHY_EN={"凌晨 · 躺着听":["For lying awake in the dark","Quiet hours, a song to drift with","Winter night, headphones on"],"深夜 · 失眠":["Insomnia, softly lit","Awake when the city sleeps","For the hours that will not end"],"清晨 · 醒来":["Morning light, slowly","A gentle way to wake","First song of the day"],"上午 · 港式 indie":["Hong Kong indie, a little sad","City mornings and old feelings","For a slow walk through the city"],"中午 · 慢慢来":["No hurry, take it slow","Midday, breathing room","A soft pause in the day"],"下午 · 晒太阳":["Afternoon sun on your face","Warm light, unhurried","For doing nothing, beautifully"],"黄昏 · deca 系":["Dusk, hoping good things happen","Golden hour, a little ache","Evening falling, heart still open"],"夜里 · dream pop":["Dream pop for the deep night","Floating, half asleep","Love that never quite lands"]};
-const SONGS=DAILY_CONFIG.songs.map((s,i)=>({...s,
+const _normalizeSongs=cfg=>cfg.songs.map((s,i)=>({...s,
  style:STYLE_EN[s.style]||s.style||"",slot:s.slot||"",slotEn:s.slotEn||SLOT_EN[s.slot]||s.slot||"",
  why:s.whyEn||(WHY_EN[s.slot]||[s.why||"For this hour"])[i%3],album:s.album||""}));
+let SONGS=_normalizeSongs(DAILY_CONFIG);
 const $=id=>document.getElementById(id);
 const track=$("track"),ruler=$("ruler"),needle=$("needle"),bubble=$("bubble");
 let idx=0,pos=0,vel=0,dragging=false,playing=false,bubbleTimer=null,waveAmp=.55,nowMode=true;
@@ -145,16 +177,18 @@ let needlePos=0,needleTarget=null; // 49 ticks / 24h: tick i = i*30min, tick pos
 const nearestTickPos=p=>Math.max(-.5,Math.min(SONGS.length-.5,Math.round((p+.5)*2)/2-.5));
 const magnetize=p=>{const u=(p+.5)*2;return (u-.9*Math.sin(2*Math.PI*u)/(2*Math.PI))/2-.5}; // strong sticky plateau at each tick, smooth crossing at midpoints
 const centerMagnet=p=>{const c=Math.round(Math.max(0,Math.min(SONGS.length-1,p))),d=c-p,a=Math.abs(d);return a>=.3?p:p+d*.55*Math.pow(1-a/.3,1.4)};
+let posters=[],covers=[];
+function buildPosters(){track.replaceChildren();
 SONGS.forEach((s,i)=>{const d=document.createElement("div");d.className="poster";
  const off=((i*47)%97)-48,rot=((i*29)%9)-4;d.dataset.rot=rot;d.dataset.off=off;d.style.animationDuration=(3.6+(i%7)*.55)+"s";d.style.animationDelay=(-(i%11)*.71)+"s";d.innerHTML=`<img class="glow" loading="lazy" decoding="async" src="${s.cover}" alt=""><img class="cover" loading="lazy" decoding="async" src="${s.cover}" alt="" style="transform:translateY(${off*.5}px) rotate(${rot*1.3}deg)"><div class="cap"><div class="t">${s.title}</div><div class="a">${s.artist}</div><div class="tag">${s.why}</div></div>`;
  d.onclick=()=>{if(!wasDrag&&Math.abs(moved)<=8)posterTap(i)};track.appendChild(d)});
-const posters=[...track.children];const covers=posters.map(p=>p.querySelector('.cover'));
+posters=[...track.children];covers=posters.map(p=>p.querySelector('.cover'))}
+buildPosters();
 for(let i=0;i<49;i++){const t=document.createElement("i");const h=i%12===0?11:i%6===0?9:i%2===0?7:5.5;t.dataset.h=h;t.style.height=h+"px";$("ticks").appendChild(t)}
 const ticks=[...$("ticks").children];
 for(let i=0;i<33;i++){const t=document.createElement("i");t.style.height=(i%4===0?19:12)+"px";t.style.animationDelay=(i*0.05)+"s";$("mini").appendChild(t)}
-function beijing(){const p=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Shanghai",hour12:false,month:"short",day:"numeric",hour:"numeric",minute:"numeric"}).formatToParts(new Date());
- const g=k=>p.find(x=>x.type===k).value;return{date:g("month")+" "+g("day"),mins:(+g("hour")%24)*60+(+g("minute"))}}
-$("date").textContent=DAILY_CONFIG.dateLabel||beijing().date;
+function updateDateLabel(){$("date").textContent=activeDateLabel()}
+updateDateLabel();
 const fmt=m=>{m=((Math.round(m)%1440)+1440)%1440;let h=Math.floor(m/60),ap=h<12?"AM":"PM";h=h%12||12;return h+":"+String(m%60).padStart(2,"0")+" "+ap};
 const posMin=()=>{if(nowMode&&!dragging)return beijing().mins;const np=(needleTarget!==null&&Math.abs(needlePos-needleTarget)<.02)?needleTarget:needlePos;return Math.max(0,Math.min(1440,(np+0.5)/SONGS.length*1440))};
 let bubbleKey="";
@@ -335,9 +369,27 @@ function placePlay(){if(document.body.classList.contains("detail"))return;const 
  $("playTri").classList.add("placed")}
 addEventListener("resize",()=>{render._rw=0;placePlay();if(document.body.classList.contains("detail"))detailGeometry()});addEventListener("orientationchange",()=>setTimeout(()=>{render._rw=0;placePlay()},60));
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if($("splash"))placePlay()});
+// ---- advance-cached multi-day playlists: switch at Beijing midnight ----
+function applyDailyConfig(cfg){ // rebuild posters for the new day, no audio preloading
+ if(cfg===DAILY_CONFIG){updateDateLabel();return}
+ if(playing)stopPlay();
+ DAILY_CONFIG=cfg;SONGS=_normalizeSongs(cfg);buildPosters();
+ idx=0;vel=0;target=0;dragging=false;pressing=false;document.body.classList.remove("pressing");
+ bubbleKey="";render._bk="";render._p=undefined;
+ goNow(false);pos=target;needlePos=needleTarget;vel=0;
+ updateDateLabel();placePlay();showBubble(8000);
+ dispatchEvent(new CustomEvent("radio-day-changed"))}
+function checkDailyRollover(){const key=beijing().key;
+ if(key===activeDateKey)return;activeDateKey=key;
+ applyDailyConfig(_pickDaily(key))}
+let midnightTimer=null;
+function scheduleMidnight(){clearTimeout(midnightTimer);
+ midnightTimer=setTimeout(()=>{checkDailyRollover();scheduleMidnight()},beijing().msToMidnight+80)}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){checkDailyRollover();scheduleMidnight()}});
 // init at Beijing now
 goNow(false);pos=target;needlePos=needleTarget;vel=0;placePlay();render();loop();
-setInterval(()=>{if(nowMode&&!dragging)goNow(false)},20000);
+scheduleMidnight();
+setInterval(()=>{checkDailyRollover();if(nowMode&&!dragging)goNow(false)},20000);
 
 // TODAY panel
 (function(){
@@ -347,7 +399,7 @@ setInterval(()=>{if(nowMode&&!dragging)goNow(false)},20000);
  let built=false;
  function build(){
   if(built)return;built=true;
-  $("todayMeta").textContent=(DAILY_CONFIG.dateLabel||beijing().date)+" · 21的再殺一個人 Radio · "+SONGS.length+" 首";
+  $("todayMeta").textContent=activeDateLabel()+" · 21的再殺一個人 Radio · "+SONGS.length+" 首";
   let html="",lastSlot="";
   SONGS.forEach((s,i)=>{
    if(s.slot!==lastSlot){lastSlot=s.slot;html+='<div class="todaySlot">'+esc(s.slotEn||s.slot)+'</div>'}
@@ -372,11 +424,12 @@ setInterval(()=>{if(nowMode&&!dragging)goNow(false)},20000);
   catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove()}
   const old=btn.textContent;btn.textContent="已复制";setTimeout(()=>btn.textContent=old,1600);
  }
+ addEventListener("radio-day-changed",()=>{built=false;if(panel.classList.contains("open"))build()});
  $("todayBtn").onclick=()=>{build();panel.classList.add("open")};
  $("todayClose").onclick=()=>panel.classList.remove("open");
  panel.addEventListener("pointerdown",e=>e.stopPropagation());
  $("copyList").onclick=e=>copyText(plain(),e.currentTarget);
- $("dlTxt").onclick=()=>download("21-radio-today.txt","21的再殺一個人 Radio · "+beijing().date+"\n\n"+withLinks(),"text/plain;charset=utf-8");
- $("dlM3u").onclick=()=>download("21-radio-today.m3u","#EXTM3U\n"+SONGS.map(s=>"#EXTINF:"+(s.dur||-1)+","+s.artist+" - "+s.title+"\nhttps://open.spotify.com/track/"+s.id).join("\n"),"audio/x-mpegurl;charset=utf-8");
+ $("dlTxt").onclick=()=>download("21-radio-"+beijing().key+".txt","21的再殺一個人 Radio · "+activeDateLabel()+"\n\n"+withLinks(),"text/plain;charset=utf-8");
+ $("dlM3u").onclick=()=>download("21-radio-"+beijing().key+".m3u","#EXTM3U\n"+SONGS.map(s=>"#EXTINF:"+(s.dur||-1)+","+s.artist+" - "+s.title+"\nhttps://open.spotify.com/track/"+s.id).join("\n"),"audio/x-mpegurl;charset=utf-8");
 })();
 </script></body></html>
