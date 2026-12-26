@@ -65,8 +65,10 @@ body.detail .poster .cap{visibility:hidden}
 /* detail shrink/lift is JS transform-only (scale+translateY in render/loop):
    --ps, track top/padding/gap never change, so center x cannot wobble */
 body.detail .poster .glow{opacity:.35}
+body.detail .poster:not(.center) .glow{opacity:0}
 #track{position:absolute;top:calc(46% + 46px);left:0;display:flex;gap:calc(var(--ps)*.04);padding:0 calc(50% - var(--ps)/2);will-change:transform;backface-visibility:hidden}
-.poster{--fa:1;width:var(--ps);flex:none;text-align:center;position:relative;animation:float 5s ease-in-out infinite;will-change:transform;backface-visibility:hidden}
+.poster{--fa:1;width:var(--ps);flex:none;text-align:center;position:relative;animation:float 5s ease-in-out infinite;will-change:transform;backface-visibility:hidden;transition:translate .55s ease,rotate .55s ease}
+body.detail .poster.center{animation:none;translate:0 0;rotate:0deg}
 @keyframes float{0%,100%{translate:calc(var(--fa)*-3px) calc(var(--fa)*-14px);rotate:calc(var(--fa)*-1.5deg)}25%{translate:calc(var(--fa)*5px) calc(var(--fa)*-4px);rotate:calc(var(--fa)*.6deg)}50%{translate:calc(var(--fa)*3px) calc(var(--fa)*12px);rotate:calc(var(--fa)*1.4deg)}75%{translate:calc(var(--fa)*-5px) calc(var(--fa)*4px);rotate:calc(var(--fa)*-.5deg)}}
 .poster .glow{position:absolute;inset:4% 2%;width:96%;height:calc(var(--ps)*.92);object-fit:cover;filter:blur(34px) saturate(1.3);opacity:0;transition:opacity .55s;z-index:0;border-radius:12px}.poster.center .glow{opacity:.45}
 .poster .cover{width:var(--ps);height:var(--ps);object-fit:cover;border-radius:6px;box-shadow:0 18px 44px rgba(0,0,0,.28),inset 0 0 60px rgba(0,0,0,.35);display:block;position:relative;z-index:1}
@@ -176,7 +178,7 @@ let SONGS=_normalizeSongs(DAILY_CONFIG);
 const $=id=>document.getElementById(id);
 const track=$("track"),ruler=$("ruler"),needle=$("needle"),bubble=$("bubble");
 let idx=0,pos=0,vel=0,dragging=false,playing=false,bubbleTimer=null,waveAmp=.55,nowMode=true;
-let lift=0,liftTarget=0,detailScale=1,detailScaleTarget=1,pressing=false,stretch=0,stretchVel=0; // rubber-band spacing (px per step from center) // transform-only detail transition
+let lift=0,liftTarget=0,detailScale=1,detailScaleTarget=1,detailBlend=0,pressing=false,stretch=0,stretchVel=0; // rubber-band spacing (px per step from center) // transform-only detail transition
 let needlePos=0,needleTarget=null; // 49 ticks / 24h: tick i = i*30min, tick pos = i/2-0.5
 const nearestTickPos=p=>Math.max(-.5,Math.min(SONGS.length-.5,Math.round((p+.5)*2)/2-.5));
 const magnetize=p=>{const u=(p+.5)*2;return (u-.9*Math.sin(2*Math.PI*u)/(2*Math.PI))/2-.5}; // strong sticky plateau at each tick, smooth crossing at midpoints
@@ -213,10 +215,14 @@ function render(){
   if(p._far){p._far=0;p.style.visibility=""}
   const near=Math.max(0,1-d),ns=near*near*(3-2*near);
   const sc=(Math.max(.74,1-.12*Math.pow(d,.85))+.045*ns*ns)*detailScale;
-  const base=+p.dataset.rot||0,off=+p.dataset.off||0;
+  const base=+p.dataset.rot||0,rot=base,off=+p.dataset.off||0;
   const ts=`translate3d(${(rel*stretch).toFixed(1)}px,${(off*.3*(1-ns)-7*ns+d*10).toFixed(1)}px,0) rotate(${(base*(1-ns)+lean*(0.35+near*.65)).toFixed(2)}deg) scale(${sc.toFixed(3)})`;
   if(p._ts!==ts){p._ts=ts;p.style.transform=ts}
-  const op=Math.max(.32,1-d*.3).toFixed(2);if(p._op!==op){p._op=op;p.style.opacity=op}
+  let opN=Math.max(.32,1-d*.3);
+  if(detailBlend>0)opN*=1-detailBlend*Math.max(0,Math.min(1,(d-.5)/.15)); // detail: no side posters
+  const op=opN.toFixed(2);if(p._op!==op){p._op=op;p.style.opacity=op;p.style.visibility=opN<.02?"hidden":""}
+  const cov=covers[i];if(cov){const ct=detailBlend>0?`translateY(${(off*.5*(1-detailBlend)).toFixed(1)}px) rotate(${(rot*1.3*(1-detailBlend)).toFixed(2)}deg)`:"";
+   if(cov._ct!==ct){cov._ct=ct;cov.style.transform=ct||`translateY(${off*.5}px) rotate(${rot*1.3}deg)`}}
   const zi=100-Math.round(d*10);if(p._zi!==zi){p._zi=zi;p.style.zIndex=zi}
   const cen=d<.5;if(p._cen!==cen){p._cen=cen;p.classList.toggle("center",cen)}});
  updateBubble();
@@ -242,7 +248,7 @@ function go(i,announce){nowMode=false;needleTarget=Math.max(0,Math.min(SONGS.len
 let target=0;
 let lastFrame=performance.now();
 function loop(now){const dt=Math.min(32,now-lastFrame||16);lastFrame=now;
- const k=1-Math.exp(-dt/150);lift+=(liftTarget-lift)*k;detailScale+=(detailScaleTarget-detailScale)*k;
+ const k=1-Math.exp(-dt/150);lift+=(liftTarget-lift)*k;detailScale+=(detailScaleTarget-detailScale)*k;detailBlend+=((document.body.classList.contains('detail')?1:0)-detailBlend)*k;if(detailBlend<.001)detailBlend=0;if(detailBlend>.999)detailBlend=1;
  if(Math.abs(liftTarget-lift)<.05)lift=liftTarget;if(Math.abs(detailScaleTarget-detailScale)<.0005)detailScale=detailScaleTarget;
  if(document.body.classList.contains("settling")&&lift===liftTarget&&detailScale===detailScaleTarget)document.body.classList.remove("settling");
  // rubber-band stretch: expands spacing while dragging fast / overscrolling, springs back
@@ -337,13 +343,14 @@ function detailGeometry(){ // poster fully below intro, gaps to intro + card
  const introBottom=introEl.getBoundingClientRect().bottom;
  const cardTop=innerHeight-12-152-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--safeB"))||0);
  const avail=cardTop-18-(introBottom+18);
- detailScaleTarget=Math.max(.66,Math.min(.86,avail/ps));
+ detailScaleTarget=Math.max(.66,Math.min(1.22,(innerWidth*.92)/ps,avail/ps)); // detail: center enlarged, fits intro/card + width
  const half=ps*detailScaleTarget/2;
  const centerY=Math.max(introBottom+18+half,Math.min(cardTop-18-half,(introBottom+18+cardTop-18)/2));
  const baseCenterY=stageEl.getBoundingClientRect().top+stageEl.offsetHeight*.46+46-44; // track center - cap offset
  liftTarget=centerY-baseCenterY-44*(1-detailScaleTarget)} // scale origin is poster element center (incl. cap)
 function enterDetail(){document.body.classList.remove("settling");document.body.classList.add("detail");
- $("intro").innerHTML=introHTML(SONGS[idx]);detailGeometry();updatePlayTri();placePlay()}
+ $("intro").innerHTML=introHTML(SONGS[idx]);detailGeometry();updatePlayTri();placePlay();
+ if(playing&&targetIdx!==idx)loadSong(idx)} // card always rebuilt for the centered poster
 function startPlay(i,detail){
  if(playing&&i===idx&&targetIdx===i){if(detail)enterDetail();return}
  playing=true;nowMode=false;
