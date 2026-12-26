@@ -56,7 +56,9 @@ body.detail #todayBtn{opacity:0;pointer-events:none}
 #needle{position:absolute;bottom:10px;left:0;width:1.5px;height:29px;background:var(--fg);transform:translate3d(-.75px,0,0);transform-origin:bottom;will-change:transform,opacity;z-index:2}
 #needle:after{content:"";position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);border:4px solid transparent;border-bottom-color:var(--fg)}
 #playTri{position:absolute;left:50%;top:300px;transform:translate(-50%,-50%);background:none;border:0;color:var(--fg);cursor:pointer;padding:10px;z-index:120;opacity:0;transition:opacity .5s;line-height:0}#playTri.placed{opacity:1}
-#stage{flex:1;position:relative;overflow:visible;touch-action:none;cursor:grab;transition:transform .6s}
+#stage{flex:1;position:relative;z-index:1;overflow:visible;touch-action:none;cursor:grab;transition:transform .6s}
+#stage,#track,.poster,.poster *{touch-action:none;-webkit-touch-callout:none}
+.poster img,.poster .cap,#bubble,#intro{pointer-events:none}
 #stage:active{cursor:grabbing}
 body.detail #stage{transform:none}
 body.detail .poster .cap{visibility:hidden}
@@ -119,6 +121,7 @@ body.playing #player{visibility:visible;opacity:1;transform:translate(-50%,0);po
  <div id="stage"><div id="track"></div></div>
 </div>
 <div id="player"><div id="cardWait">正在调频…</div><div id="spotifyMount" style="position:absolute;inset:0"></div></div>
+<script>setTimeout(function(){var sp=document.getElementById("splash");if(sp)sp.remove();var ap=document.getElementById("app");if(ap)ap.classList.add("show")},8200)</script>
 <script src="daily.js"></script>
 <script>
 // ===== 每日曲目配置（可提前缓存多天，北京时间 0 点自动切换）=====
@@ -192,16 +195,16 @@ for(let i=0;i<33;i++){const t=document.createElement("i");t.style.height=(i%4===
 function updateDateLabel(){$("date").textContent=activeDateLabel()}
 updateDateLabel();
 const fmt=m=>{m=((Math.round(m)%1440)+1440)%1440;let h=Math.floor(m/60),ap=h<12?"AM":"PM";h=h%12||12;return h+":"+String(m%60).padStart(2,"0")+" "+ap};
-const posMin=()=>{if(nowMode&&!dragging)return beijing().mins;const np=(needleTarget!==null&&Math.abs(needlePos-needleTarget)<.02)?needleTarget:needlePos;return Math.max(0,Math.min(1440,(np+0.5)/SONGS.length*1440))};
+const centeredIdx=()=>Math.max(0,Math.min(SONGS.length-1,Math.round(pos)));
+const posMin=()=>nowMode&&!dragging&&Math.abs(pos-target)<.01?beijing().mins:centeredIdx()*60;
 let bubbleKey="";
-function updateBubble(){const s=SONGS[idx],key=fmt(posMin())+"|"+idx;
+function updateBubble(){if(dragging||Math.abs(pos-target)>=.01)idx=centeredIdx();const s=SONGS[idx],key=fmt(posMin())+"|"+idx;
  if(key!==bubbleKey){bubbleKey=key;bubble.innerHTML="<b>"+fmt(posMin())+" · "+s.title+"</b><span>"+s.artist+"</span>"}}
 function showBubble(ms=2600){updateBubble();
  bubble.classList.add("on");clearTimeout(bubbleTimer);bubbleTimer=setTimeout(()=>bubble.classList.remove("on"),ms)}
 function render(){
- if(nowMode&&!dragging){const nt=needleTarget!==null?needleTarget:nearestTickPos(pos);needlePos+=(nt-needlePos)*.3;if(Math.abs(nt-needlePos)<.002)needlePos=nt}
- else if(dragging||needleTarget===null){needlePos+=(magnetize(pos)-needlePos)*.6;if(!dragging&&pos===target&&Math.abs(target-needlePos)<.002)needlePos=target}
- else{needlePos+=(needleTarget-needlePos)*.3;if(Math.abs(needleTarget-needlePos)<.002)needlePos=needleTarget}
+ const needleGoal=dragging?pos:(needleTarget!==null?needleTarget:target);
+ needlePos+=(needleGoal-needlePos)*(dragging?.65:.35);if(Math.abs(needleGoal-needlePos)<.002)needlePos=needleGoal
  const ps=psCache||measurePosters(),w=stepCache;
  track.style.transform=`translate3d(${(-pos*w).toFixed(2)}px,calc(-50% + ${lift.toFixed(2)}px),0)`;
  const lean=document.body.classList.contains("detail")?0:Math.max(-5,Math.min(5,-vel*17));
@@ -231,7 +234,7 @@ function render(){
   t.style.transform=`scaleY(${((base+boost*16*waveAmp)/base).toFixed(3)})`;
   t.style.opacity=(.2+boost*.8*waveAmp).toFixed(3)});
 }
-function go(i,announce){nowMode=false;needleTarget=nearestTickPos(i);idx=Math.max(0,Math.min(SONGS.length-1,i));target=idx;if(announce)showBubble();
+function go(i,announce){nowMode=false;needleTarget=Math.max(0,Math.min(SONGS.length-1,i));idx=Math.max(0,Math.min(SONGS.length-1,i));target=idx;if(announce)showBubble();
  if(playing)loadSong(idx)}
 let target=0;
 let lastFrame=performance.now();
@@ -239,11 +242,9 @@ function loop(now){const dt=Math.min(32,now-lastFrame||16);lastFrame=now;
  const k=1-Math.exp(-dt/150);lift+=(liftTarget-lift)*k;detailScale+=(detailScaleTarget-detailScale)*k;
  if(Math.abs(liftTarget-lift)<.05)lift=liftTarget;if(Math.abs(detailScaleTarget-detailScale)<.0005)detailScale=detailScaleTarget;
  if(document.body.classList.contains("settling")&&lift===liftTarget&&detailScale===detailScaleTarget)document.body.classList.remove("settling");
- if(!dragging){const dist=target-pos,far=Math.abs(dist)>.5;
-  if(Math.abs(dist)<.4&&Math.abs(vel)<.09){pos+=dist*(1-Math.exp(-dt/105));vel*=Math.pow(.6,dt/16)}
-  else{vel+=dist*(far?0.00003:0.00009)*dt*dt;vel*=Math.pow(far?0.92:0.65,dt/16);pos+=vel*(dt/16)}
-  if(Math.abs(target-pos)<.0015&&Math.abs(vel)<.01){pos=target;vel=0;
-  }
+ if(!dragging){const dist=target-pos;
+  pos+=dist*(1-Math.exp(-dt/70));vel=dist*(dt/70);
+  if(Math.abs(target-pos)<.002){pos=target;vel=0;idx=target}
   const ni=Math.round(Math.max(0,Math.min(SONGS.length-1,pos)));
   if(ni!==idx){idx=ni;showBubble();if(playing&&ni===targetIdx)$("intro").innerHTML=introHTML(SONGS[idx])}}
  render();requestAnimationFrame(loop)}
@@ -256,13 +257,15 @@ const rubber=v=>{const hi=SONGS.length-1;
  if(v>hi)return hi+0.62*(1-Math.exp(-(v-hi)/0.62));return v};
 stage.addEventListener("pointermove",e=>{if(!pressActive)return;moved=e.clientX-startX;
  if(!dragging){if(Math.abs(moved)<6)return;dragging=true;wasDrag=true;nowMode=false;needleTarget=null;startX=e.clientX;moved=0;startPos=pos;vel=0;lastX=e.clientX;lastT=performance.now();return}
- const w=stepCache||measurePosters()*1.04,raw=startPos-moved/w;pos=centerMagnet(rubber(raw));
+ const w=stepCache||measurePosters()*1.04,raw=startPos-moved/w;pos=rubber(raw);
  const now=performance.now(),inst=-(e.clientX-lastX)/w/Math.max(1,now-lastT)*16;
  vel=vel*.65+inst*.35;lastX=e.clientX;lastT=now;
  const ni=Math.round(Math.max(0,Math.min(SONGS.length-1,pos)));
  if(ni!==idx){idx=ni;showBubble();if(playing){$("intro").innerHTML=introHTML(SONGS[idx]);scheduleDragLoad(ni)}}});
-function endDrag(){pressActive=false;setTimeout(()=>{pressing=false;document.body.classList.remove("pressing")},380); // keep frozen through click->detailif(!dragging||rDrag)return;dragging=false;
- vel=Math.max(-.38,Math.min(.38,vel));target=Math.round(Math.max(0,Math.min(SONGS.length-1,Math.abs(vel)<.015?pos:pos+vel*7)));needleTarget=nearestTickPos(target);idx=target;showBubble();if(playing)loadSong(idx)}
+function endDrag(){pressActive=false;setTimeout(()=>{pressing=false;document.body.classList.remove("pressing")},380);
+ if(!dragging||rDrag)return;dragging=false;
+ const proj=pos+Math.max(-.35,Math.min(.35,vel*1.6));
+ target=Math.round(Math.max(0,Math.min(SONGS.length-1,proj)));needleTarget=target;idx=target;vel=0;showBubble();if(playing)loadSong(idx)}
 stage.addEventListener("pointerup",endDrag);
 stage.addEventListener("pointercancel",endDrag);
 let rDrag=false;
@@ -271,8 +274,8 @@ function rulerTo(e){const r=ruler.getBoundingClientRect();const f=Math.max(0,Mat
  if(ni!==idx){idx=ni;showBubble();if(playing){$("intro").innerHTML=introHTML(SONGS[idx]);scheduleDragLoad(ni)}}}
 ruler.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;nowMode=false;needleTarget=null;rDrag=true;dragging=true;ruler.setPointerCapture(e.pointerId);rulerTo(e)});
 ruler.addEventListener("pointermove",e=>{if(rDrag)rulerTo(e)});
-ruler.addEventListener("pointerup",()=>{rDrag=false;dragging=false;needleTarget=nearestTickPos(pos);target=Math.max(0,Math.min(SONGS.length-1,Math.round(needleTarget)));idx=Math.max(0,Math.min(SONGS.length-1,Math.floor((needleTarget+.5)/SONGS.length*1440/60)));showBubble();if(playing)loadSong(idx)});
-ruler.addEventListener("pointercancel",()=>{rDrag=false;dragging=false;needleTarget=nearestTickPos(pos);target=Math.max(0,Math.min(SONGS.length-1,Math.round(needleTarget)));idx=Math.max(0,Math.min(SONGS.length-1,Math.floor((needleTarget+.5)/SONGS.length*1440/60)));showBubble();if(playing)loadSong(idx)});
+ruler.addEventListener("pointerup",()=>{rDrag=false;dragging=false;target=Math.round(Math.max(0,Math.min(SONGS.length-1,pos)));needleTarget=target;idx=target;showBubble();if(playing)loadSong(idx)});
+ruler.addEventListener("pointercancel",()=>{rDrag=false;dragging=false;target=Math.round(Math.max(0,Math.min(SONGS.length-1,pos)));needleTarget=target;idx=target;showBubble();if(playing)loadSong(idx)});
 function goNow(announce){const m=beijing().mins,exactPos=m/1440*SONGS.length-0.5;nowMode=true;needleTarget=nearestTickPos(exactPos);idx=Math.min(SONGS.length-1,Math.floor(m/1440*SONGS.length));target=idx;if(announce)showBubble(8000);if(playing)loadSong(idx)}
 ruler.addEventListener("dblclick",()=>goNow(true));
 function introHTML(s){const dur=s.dur?` · ${Math.floor(Math.round(s.dur)/60)}:${String(Math.round(s.dur)%60).padStart(2,"0")}`:"";
@@ -336,7 +339,7 @@ function enterDetail(){document.body.classList.remove("settling");document.body.
 function startPlay(i,detail){
  if(playing&&i===idx&&targetIdx===i){if(detail)enterDetail();return}
  playing=true;nowMode=false;
- if(i!==idx){idx=i;target=i;needleTarget=nearestTickPos(i);showBubble()}
+ if(i!==idx){idx=i;target=i;needleTarget=i;showBubble()}
  loadSong(idx); // synchronous play() inside the tap gesture (detail page)
  document.body.classList.add("playing");
  if(detail)enterDetail();
@@ -387,7 +390,7 @@ function scheduleMidnight(){clearTimeout(midnightTimer);
  midnightTimer=setTimeout(()=>{checkDailyRollover();scheduleMidnight()},beijing().msToMidnight+80)}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){checkDailyRollover();scheduleMidnight()}});
 // init at Beijing now
-goNow(false);pos=target;needlePos=needleTarget;vel=0;placePlay();render();loop();
+goNow(false);pos=target;needlePos=needleTarget;vel=0;placePlay();render();loop(performance.now());
 scheduleMidnight();
 setInterval(()=>{checkDailyRollover();if(nowMode&&!dragging)goNow(false)},20000);
 
