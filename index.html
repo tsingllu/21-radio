@@ -5,6 +5,10 @@
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f6f3">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d0b0a">
 <title>21的再殺一個人 Radio</title>
+<link rel="preconnect" href="https://open.spotify.com" crossorigin>
+<link rel="preconnect" href="https://image-cdn-ak.spotifycdn.com" crossorigin>
+<link rel="preconnect" href="https://image-cdn-fa.spotifycdn.com" crossorigin>
+<link rel="dns-prefetch" href="https://open.spotify.com">
 <style>
 :root{--bg:#f6f6f3;--fg:#111;--fg35:rgba(17,17,17,.35);--mut:rgba(17,17,17,.55);--surface2:rgba(17,17,17,.05);--border:rgba(17,17,17,.12);--ps:clamp(180px,min(68vw,46dvh),340px);--topPad:calc(20px + env(safe-area-inset-top));--safeL:env(safe-area-inset-left);--safeR:env(safe-area-inset-right);--safeB:env(safe-area-inset-bottom)}
 @media(prefers-color-scheme:dark){:root{--bg:#0d0b0a;--fg:#f2f2f2;--fg35:rgba(242,242,242,.35);--mut:rgba(242,242,242,.55);--surface2:rgba(242,242,242,.07);--border:rgba(242,242,242,.14)}}
@@ -23,7 +27,7 @@ html{background:var(--bg);height:100lvh;min-height:100lvh}body{position:fixed;in
 .splash-bot{position:relative}
 #usage{position:absolute;bottom:0;left:calc(20px + var(--safeL));right:calc(20px + var(--safeR));padding-bottom:calc(34px + var(--safeB));font-size:10.5px;line-height:19px;color:var(--fg35);transition:opacity .95s}
 .fadeout{opacity:0!important;pointer-events:none}
-#app{position:fixed;left:0;right:0;top:0;height:100dvh;display:flex;flex-direction:column;opacity:0;transform:translateY(26px);transition:opacity .9s,transform .9s}
+#app{position:fixed;left:0;right:0;top:0;height:100dvh;overflow:hidden;display:flex;flex-direction:column;opacity:0;transform:translateY(26px);transition:opacity .9s,transform .9s}
 #app.show{opacity:1;transform:none}
 #top{padding:var(--topPad) calc(16px + var(--safeR)) 0 calc(16px + var(--safeL));text-align:center;transition:opacity .35s;max-height:244px}
 #login{position:absolute;top:calc(16px + env(safe-area-inset-top));right:calc(18px + var(--safeR));padding:6px 2px;font-size:10px;letter-spacing:.15em;color:var(--mut);opacity:.55;text-decoration:none;z-index:30;transition:opacity .5s}
@@ -39,7 +43,7 @@ body.detail #login{opacity:0;pointer-events:none}
 #needle{position:absolute;bottom:10px;width:1.5px;height:29px;background:var(--fg);transform:translateX(-.75px);transform-origin:bottom;will-change:transform,opacity;z-index:2}
 #needle:after{content:"";position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);border:4px solid transparent;border-bottom-color:var(--fg)}
 #playTri{position:absolute;left:50%;transform:translate(-50%,-50%);background:none;border:0;color:var(--fg);cursor:pointer;padding:10px;z-index:120;transition:opacity .5s;line-height:0}
-#stage{flex:1;position:relative;overflow:hidden;touch-action:none;cursor:grab;transition:transform .6s}
+#stage{flex:1;position:relative;overflow:visible;touch-action:none;cursor:grab;transition:transform .6s}
 #stage:active{cursor:grabbing}
 body.detail #stage{transform:none}
 body.detail .poster .cap{display:none}
@@ -54,8 +58,8 @@ body.detail{--ps:min(68vw,38dvh,340px)}body.detail #track{top:calc(50% - 88px)}
 .poster .cap .a{font-size:14px;color:var(--mut);margin-top:4px}
 .poster .cap .tag{font-size:12.5px;color:var(--mut);margin-top:5px}
 .poster.center .cap{opacity:1}
-body:after{content:"";position:fixed;inset:-20lvh 0;background:var(--bg);z-index:-1;pointer-events:none}body:before{content:"";position:fixed;left:0;right:0;top:-15lvh;height:130lvh;pointer-events:none;z-index:5;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.22) 100%)}
-#intro{display:none;opacity:0;transform:translateY(8px);transition:opacity .45s,transform .45s;padding:calc(22px + env(safe-area-inset-top)) calc(20px + var(--safeR)) 18px calc(20px + var(--safeL));position:relative;z-index:6;text-align:center;max-width:560px;margin:0 auto;width:100%}
+body:after{content:"";position:fixed;inset:-20lvh 0;background:var(--bg);z-index:-1;pointer-events:none}
+#intro{display:none;background:transparent;border:0;box-shadow:none;opacity:0;transform:translateY(8px);transition:opacity .45s,transform .45s;padding:calc(22px + env(safe-area-inset-top)) calc(20px + var(--safeR)) 18px calc(20px + var(--safeL));position:relative;z-index:6;text-align:center;max-width:560px;margin:0 auto;width:100%}
 #intro .slot{font-size:11px;letter-spacing:.18em;color:var(--mut)}
 #intro h2{font-size:21px;font-weight:800;line-height:1.35;margin-top:8px}
 #intro .ar{color:var(--mut);margin-top:5px;font-size:14px}
@@ -197,13 +201,15 @@ function introHTML(s){const dur=s.dur?` · ${Math.floor(Math.round(s.dur)/60)}:$
 // ---- Spotify playback: ONE controller / ONE iframe only ----
 // No neighbour preload slots, so no slot can ever show a different song.
 // On every switch the old card is hidden first, loadUri(target) is issued on
-// the single controller, and the card is revealed only when Spotify reports
-// playingURI === target uri (playback_started / playback_update). Until then
-// the card area stays blank ("正在调频…"), never the previous song.
+// the single controller, and the card is revealed after a short <=600ms
+// settle (single iframe, loadUri target is exact, so it cannot show another
+// song's card). playingURI events only validate/confirm, they no longer
+// gate visibility (that left "正在调频…" hanging when events were slow).
+// If still unconfirmed after a timeout, swap to a fresh exact-src embed.
 // Full-track playback still needs Spotify Premium in this browser; free /
 // logged-out embeds only play a 30s preview. Code cannot change that.
 let apiRef=null,controller=null,controllerCreating=false,fallbackActive=false;
-let targetIdx=null,confirmedUri=null,playSeq=0,endedKey="",dragLoadTimer=null;
+let targetIdx=null,confirmedUri=null,validatedUri=null,playSeq=0,endedKey="",dragLoadTimer=null;
 const trackUri=i=>"spotify:track:"+SONGS[i].id;
 function revealCard(uri){if(!playing||targetIdx===null||uri!==trackUri(targetIdx))return;
  confirmedUri=uri;$("player").classList.add("ready")}
@@ -212,31 +218,34 @@ function tryPlay(seq,i){if(controller&&playing&&seq===playSeq&&targetIdx===i)
  try{controller.play()}catch(e){}}
 function scheduleDragLoad(i){clearTimeout(dragLoadTimer);
  dragLoadTimer=setTimeout(()=>{if(playing&&dragging&&idx===i&&targetIdx!==i)loadSong(i)},300)}
+function scheduleReveal(seq,i){ // reveal <=600ms after loadUri, no event wait
+ setTimeout(()=>{if(playing&&seq===playSeq&&targetIdx===i)revealCard(trackUri(i))},450)}
 function loadSong(i){targetIdx=i;const seq=++playSeq,uri=trackUri(i);
  $("intro").innerHTML=introHTML(SONGS[i]);endedKey="";
  if(confirmedUri!==uri)hideCard(); // old card hidden before switching
- if(controller){controller.loadUri(uri);tryPlay(seq,i);
+ if(controller){controller.loadUri(uri);tryPlay(seq,i);scheduleReveal(seq,i);
   [350,900,1800].forEach(ms=>setTimeout(()=>tryPlay(seq,i),ms));
-  // watchdog: still unconfirmed -> re-issue loadUri on the same controller
-  setTimeout(()=>{if(playing&&seq===playSeq&&targetIdx===i&&confirmedUri!==uri&&controller){
-   controller.loadUri(uri);tryPlay(seq,i)}},3000)}
+  // timeout: still unconfirmed -> fresh exact-src embed (autoplay=1)
+  setTimeout(()=>{if(playing&&seq===playSeq&&targetIdx===i&&validatedUri!==uri){
+   controller=null;fallbackEmbed(i,seq)}},6000)}
  else if(fallbackActive)fallbackEmbed(i,seq);
- else if(apiRef)createController();
+ else if(apiRef){createController();scheduleReveal(seq,i)}
  else if(playing)fallbackEmbed(i,seq)}
 function fallbackEmbed(i,seq){ // only if the iFrame API never arrived
  fallbackActive=true;hideCard();
  $("spotifyMount").innerHTML=`<iframe src="https://open.spotify.com/embed/track/${SONGS[i].id}?utm_source=generator&theme=0&autoplay=1" allow="autoplay;clipboard-write;encrypted-media;fullscreen;picture-in-picture" loading="eager"></iframe>`;
  const fr=$("spotifyMount").querySelector("iframe");
- fr.onload=()=>{if(seq===playSeq)revealCard(trackUri(i))}} // src is exactly target
+ fr.onload=()=>{if(seq===playSeq){validatedUri=trackUri(i);revealCard(trackUri(i))}}; // src is exactly target
+ scheduleReveal(seq,i)}
 function createController(){if(!apiRef||controller||controllerCreating||fallbackActive)return;
  controllerCreating=true;const uri=trackUri(targetIdx!==null?targetIdx:idx);
  apiRef.createController($("spotifyMount"),{uri,height:152},c=>{
   controller=c;controllerCreating=false;
   c.addListener("ready",()=>{if(playing&&targetIdx!==null){
    if(trackUri(targetIdx)!==uri)c.loadUri(trackUri(targetIdx));
-   tryPlay(playSeq,targetIdx)}});
+   tryPlay(playSeq,targetIdx);scheduleReveal(playSeq,targetIdx)}});
   c.addListener("playback_started",e=>{const u=e.data&&e.data.playingURI;
-   if(u)revealCard(u)});
+   if(u&&targetIdx!==null&&u===trackUri(targetIdx)){validatedUri=u;revealCard(u)}});
   c.addListener("playback_update",onPlayback);
   if(playing&&targetIdx!==null){if(trackUri(targetIdx)!==uri)c.loadUri(trackUri(targetIdx));
    tryPlay(playSeq,targetIdx)}})}
@@ -266,7 +275,7 @@ $("playTri").onclick=()=>startPlay(idx,true);
 function onPlayback(e){const d=e.data||{},u=d.playingURI;
  if(!playing||targetIdx===null)return;
  if(u&&u!==trackUri(targetIdx))return; // previous track settling: ignore
- if(u)revealCard(u);
+ if(u){validatedUri=u;revealCard(u)}
  const{duration,position,isPaused}=d;
  if(duration&&position>=duration-500&&!isPaused){const key=targetIdx+"|"+duration;
   if(endedKey===key)return;endedKey=key;
