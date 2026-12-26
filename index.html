@@ -9,7 +9,7 @@
 :root{--bg:#f6f6f3;--fg:#111;--fg35:rgba(17,17,17,.35);--mut:rgba(17,17,17,.55);--surface2:rgba(17,17,17,.05);--border:rgba(17,17,17,.12);--ps:clamp(180px,min(68vw,46dvh),340px);--topPad:calc(20px + env(safe-area-inset-top));--safeL:env(safe-area-inset-left);--safeR:env(safe-area-inset-right);--safeB:env(safe-area-inset-bottom)}
 @media(prefers-color-scheme:dark){:root{--bg:#0d0b0a;--fg:#f2f2f2;--fg35:rgba(242,242,242,.35);--mut:rgba(242,242,242,.55);--surface2:rgba(242,242,242,.07);--border:rgba(242,242,242,.14)}}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-html{background:var(--bg);height:100%}body{position:fixed;inset:0;width:100%;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;height:100dvh;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-text-size-adjust:100%;overscroll-behavior:none}img{-webkit-user-drag:none;user-drag:none}
+html{background:var(--bg);height:100lvh;min-height:100lvh}body{position:fixed;inset:0;width:100%;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;height:100lvh;min-height:100lvh;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-text-size-adjust:100%;overscroll-behavior:none}img{-webkit-user-drag:none;user-drag:none}
 #splash{position:fixed;left:0;right:0;top:0;height:100dvh;background:var(--bg);z-index:50;display:grid;grid-template-rows:1.18fr auto .82fr;text-align:center}
 .splash-top{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:56px}
 #splash .tuning{position:absolute;top:50%;left:0;right:0;transform:translateY(-50%);font-size:11px;letter-spacing:.3em;color:var(--mut);transition:opacity .85s}
@@ -54,7 +54,7 @@ body.detail{--ps:min(68vw,38dvh,340px)}body.detail #track{top:calc(50% - 88px)}
 .poster .cap .a{font-size:14px;color:var(--mut);margin-top:4px}
 .poster .cap .tag{font-size:12.5px;color:var(--mut);margin-top:5px}
 .poster.center .cap{opacity:1}
-body:before{content:"";position:fixed;left:0;right:0;top:0;height:100dvh;pointer-events:none;z-index:5;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.22) 100%)}
+body:after{content:"";position:fixed;inset:-20lvh 0;background:var(--bg);z-index:-1;pointer-events:none}body:before{content:"";position:fixed;left:0;right:0;top:-15lvh;height:130lvh;pointer-events:none;z-index:5;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.22) 100%)}
 #intro{display:none;opacity:0;transform:translateY(8px);transition:opacity .45s,transform .45s;padding:calc(22px + env(safe-area-inset-top)) calc(20px + var(--safeR)) 18px calc(20px + var(--safeL));position:relative;z-index:6;text-align:center;max-width:560px;margin:0 auto;width:100%}
 #intro .slot{font-size:11px;letter-spacing:.18em;color:var(--mut)}
 #intro h2{font-size:21px;font-weight:800;line-height:1.35;margin-top:8px}
