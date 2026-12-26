@@ -116,14 +116,14 @@ function beijing(){const p=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Shang
  const g=k=>p.find(x=>x.type===k).value;return{date:g("month")+" "+g("day"),mins:(+g("hour")%24)*60+(+g("minute"))}}
 $("date").textContent=beijing().date;
 const fmt=m=>{m=((Math.round(m)%1440)+1440)%1440;let h=Math.floor(m/60),ap=h<12?"AM":"PM";h=h%12||12;return h+":"+String(m%60).padStart(2,"0")+" "+ap};
-const posMin=()=>{const np=(needleTarget!==null&&Math.abs(needlePos-needleTarget)<.02)?needleTarget:needlePos;return Math.max(0,Math.min(1440,(np+0.5)/SONGS.length*1440))};
+const posMin=()=>{if(nowMode&&!dragging)return beijing().mins;const np=(needleTarget!==null&&Math.abs(needlePos-needleTarget)<.02)?needleTarget:needlePos;return Math.max(0,Math.min(1440,(np+0.5)/SONGS.length*1440))};
 let bubbleKey="";
 function updateBubble(){const s=SONGS[idx],key=fmt(posMin())+"|"+idx;
  if(key!==bubbleKey){bubbleKey=key;bubble.innerHTML="<b>"+fmt(posMin())+" · "+s.title+"</b><span>"+s.artist+"</span>"}}
 function showBubble(ms=2600){updateBubble();
  bubble.classList.add("on");clearTimeout(bubbleTimer);bubbleTimer=setTimeout(()=>bubble.classList.remove("on"),ms)}
 function render(){
- if(nowMode&&!dragging)needlePos=pos;
+ if(nowMode&&!dragging){const nt=needleTarget!==null?needleTarget:nearestTickPos(pos);needlePos+=(nt-needlePos)*.3;if(Math.abs(nt-needlePos)<.002)needlePos=nt}
  else if(dragging||needleTarget===null){needlePos+=(magnetize(pos)-needlePos)*.6;if(!dragging&&pos===target&&Math.abs(target-needlePos)<.002)needlePos=target}
  else{needlePos+=(needleTarget-needlePos)*.3;if(Math.abs(needleTarget-needlePos)<.002)needlePos=needleTarget}
  const ps=posters[0].offsetWidth,w=ps*1.04;
@@ -185,7 +185,7 @@ ruler.addEventListener("pointerdown",e=>{nowMode=false;needleTarget=null;rDrag=t
 ruler.addEventListener("pointermove",e=>{if(rDrag)rulerTo(e)});
 ruler.addEventListener("pointerup",()=>{rDrag=false;dragging=false;needleTarget=nearestTickPos(pos);target=Math.max(0,Math.min(SONGS.length-1,Math.round(needleTarget)));idx=Math.max(0,Math.min(SONGS.length-1,Math.floor((needleTarget+.5)/SONGS.length*1440/60)));showBubble();if(playing)loadSong(idx)});
 ruler.addEventListener("pointercancel",()=>{rDrag=false;dragging=false;needleTarget=nearestTickPos(pos);target=Math.max(0,Math.min(SONGS.length-1,Math.round(needleTarget)));idx=Math.max(0,Math.min(SONGS.length-1,Math.floor((needleTarget+.5)/SONGS.length*1440/60)));showBubble();if(playing)loadSong(idx)});
-function goNow(announce){const m=beijing().mins;nowMode=true;needleTarget=null;idx=Math.min(SONGS.length-1,Math.floor(m/1440*SONGS.length));target=m/1440*SONGS.length-0.5;if(announce)showBubble(8000)}
+function goNow(announce){const m=beijing().mins,exactPos=m/1440*SONGS.length-0.5;nowMode=true;needleTarget=nearestTickPos(exactPos);idx=Math.min(SONGS.length-1,Math.floor(m/1440*SONGS.length));target=idx;if(announce)showBubble(8000)}
 ruler.addEventListener("dblclick",()=>goNow(true));
 function introHTML(s){const dur=s.dur?` · ${Math.floor(s.dur/60)}:${String(Math.round(s.dur%60)).padStart(2,"0")}`:"";
  return `<div class="slot">${s.slotEn}${dur}</div><h2>${s.title}</h2><div class="ar">${s.artist}</div><div class="row"><span class="lab">STYLE</span>${s.style}</div><div class="row"><span class="lab">WHY</span>${s.why}</div>${s.album?`<div class="row"><span class="lab">ALBUM</span>${s.album}</div>`:""}`}
@@ -211,6 +211,6 @@ function placePlay(){const r=ruler.getBoundingClientRect(),st=$("stage").getBoun
  $("playTri").style.top=((r.bottom+posterTop)/2)+"px"}
 addEventListener("resize",placePlay);
 // init at Beijing now
-goNow(false);pos=target;needlePos=pos;vel=0;render();loop();
+goNow(false);pos=target;needlePos=needleTarget;vel=0;render();loop();
 setInterval(()=>{if(nowMode&&!dragging)goNow(false)},20000);
 </script></body></html>
