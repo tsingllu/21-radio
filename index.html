@@ -56,7 +56,6 @@ body.detail #todayBtn{opacity:0;pointer-events:none}
 #ticks i{display:block;width:1px;flex:none;background:var(--tick);opacity:.22;transform-origin:bottom}
 #needle{position:absolute;bottom:12px;left:0;width:2px;height:38px;background:var(--needle);box-shadow:0 0 10px var(--needleGlow);transform:translate3d(-1px,0,0);transform-origin:bottom;will-change:transform,opacity;z-index:2}
 #needle:after{content:"";position:absolute;bottom:-11px;left:50%;transform:translateX(-50%);border:4px solid transparent;border-bottom-color:var(--fg)}
-#playTri{position:absolute;left:50%;top:300px;transform:translate(-50%,-50%);background:none;border:0;color:var(--fg);cursor:pointer;padding:10px;z-index:120;opacity:0;transition:opacity .5s;line-height:0}#playTri.placed{opacity:1}
 #stage{flex:1;position:relative;z-index:1;overflow:visible;touch-action:none;cursor:grab}
 #stage,#track,.poster,.poster *{touch-action:none;-webkit-touch-callout:none}
 .poster img,.poster .cap,#bubble,#intro{pointer-events:none}
@@ -98,7 +97,7 @@ body:after{content:"";position:fixed;inset:-20lvh 0;background:var(--bg);z-index
 #intro .row{font-size:12.5px;line-height:1.3;overflow-wrap:anywhere;color:var(--row);margin-top:3px;text-align:center}
 #intro .row.first{margin-top:8px}
 #intro .lab{letter-spacing:.24em;font-size:10.5px;font-weight:800;color:var(--mut);margin-right:10px}
-body.detail #top,body.detail #playTri{opacity:0;pointer-events:none}
+body.detail #top{opacity:0;pointer-events:none}
 body.detail #intro{display:block;opacity:1;transform:none}
 #player{position:fixed;left:50%;transform:translate(-50%,16px);width:min(400px,calc(100vw - 48px - var(--safeL) - var(--safeR)));height:152px;bottom:calc(10px + var(--safeB));z-index:20;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s,visibility .35s;box-shadow:0 18px 50px rgba(0,0,0,.45)}
 body.playing #player{visibility:visible;opacity:1;transform:translate(-50%,0);pointer-events:auto}
@@ -112,7 +111,7 @@ body.playing #player{visibility:visible;opacity:1;transform:translate(-50%,0);po
   <div class="from">台名来自 my little airport 的《再殺一個人》</div>
   <div class="intro">来自2018专辑《你說之後會找我》&nbsp;&nbsp;词曲：阿P<br>阿P说，这首歌来自以前深夜打给朋友讲「我杀咗人」，但其实没有——一种说不出口、只能半夜乱讲的悲伤。</div>
  </div>
- <div class="splash-bot"><div id="usage">每天按北京时间八个时段更新推荐，推过的歌不再重复<br>滑动海报切歌，点海报播放，再点一下停止<br>拖动上方刻度尺调到一天里的某个时刻，双击回到现在<br>点海报上方的小三角，从这首开始随机连播</div></div>
+ <div class="splash-bot"><div id="usage">每天按北京时间八个时段更新推荐，推过的歌不再重复<br>滑动海报切歌，点海报播放，再点一下停止<br>拖动上方刻度尺调到一天里的某个时刻，双击回到现在</div></div>
 </div>
 <div id="ambient"><div class="amb-layer"></div><div class="amb-layer"></div></div>
 <button id="todayBtn" aria-label="今日歌单">TODAY</button>
@@ -134,7 +133,6 @@ body.playing #player{visibility:visible;opacity:1;transform:translate(-50%,0);po
  <div id="top"><div id="date"></div><div id="bubbleWrap"><div id="bubble"></div></div>
   <div id="ruler"><div id="ticks"></div><div id="needle"></div></div></div>
  <div id="intro"></div>
- <button id="playTri" aria-label="播放"><svg width="15" height="15" viewBox="0 0 15 15"><path d="M3 1.5 L13 7.5 L3 13.5 Z" fill="currentColor"/></svg></button>
  <div id="stage"><div id="track"></div><div id="homeCap"></div></div>
 </div>
 <div id="player"><div id="cardWait">正在调频…</div><div id="spotifyMount" style="position:absolute;inset:0;height:152px;background:#282828"></div></div>
@@ -374,7 +372,6 @@ addEventListener("message",e=>{if(!playing||targetIdx===null||!currentFrame)retu
  if(dur&&posMs>=dur-500&&!paused){const key=targetIdx+"|"+dur;
   if(endedKey===key)return;endedKey=key;
   let n;do{n=Math.floor(Math.random()*SONGS.length)}while(n===idx);go(n,true)}});
-function updatePlayTri(){$("playTri").setAttribute("aria-label","播放")}
 function detailGeometry(){ // poster fully below intro, gaps to intro + card
  const ps=psCache||measurePosters(),stageEl=$("stage"),introEl=$("intro");
  const introBottom=introEl.getBoundingClientRect().bottom;
@@ -390,7 +387,7 @@ function detailGeometry(){ // poster fully below intro, gaps to intro + card
  liftTarget=centerY-baseCenterY-33*(1-detailScaleTarget)} // scale origin is poster element center (incl. cap)
 function enterDetail(){document.body.classList.remove("settling");document.body.classList.add("detail");
  pos=target=idx;vel=0;needleTarget=idx; // centred poster = intro/card song, never a neighbour
- $("intro").innerHTML=introHTML(SONGS[idx]);detailGeometry();updatePlayTri();placePlay();
+ $("intro").innerHTML=introHTML(SONGS[idx]);detailGeometry();
  if(playing&&targetIdx!==idx)loadSong(idx)} // card always rebuilt for the centered poster
 function startPlay(i,detail){
  if(playing&&i===idx&&targetIdx===i){if(detail)enterDetail();return}
@@ -399,38 +396,28 @@ function startPlay(i,detail){
  loadSong(idx); // synchronous play() inside the tap gesture (detail page)
  document.body.classList.add("playing");
  if(detail)enterDetail();
- updatePlayTri();placePlay()}
+}
 function stopPlay(){playing=false;targetIdx=null;playSeq++;
  clearTimeout(dragLoadTimer);liftTarget=0;detailScaleTarget=1;
  document.body.classList.add("settling"); // float stays frozen until lift/scale settle
  document.body.classList.remove("playing","detail");
  destroyFrame();
- updatePlayTri();showBubble();placePlay()}
+ showBubble()}
 function posterTap(i){
  if(i===idx&&playing&&document.body.classList.contains("detail"))stopPlay();
  else if(i===idx&&playing)enterDetail();
  else startPlay(i,true)}
-// Playback only happens on the detail page: tapping the triangle or a poster
+// Playback only happens on the detail page: tapping a poster
 // enters detail and autoplays there; the ruler page itself never plays.
-$("playTri").onclick=()=>startPlay(idx,true);
 // splash: brief, non-blocking (pointer-events:none) — first touch dismisses
 // it immediately and that same gesture already slides the posters underneath.
 let splashGone=false;
 function dismissSplash(){if(splashGone)return;splashGone=true;
  const sp=$("splash");if(sp){sp.classList.add("fadeout");setTimeout(()=>sp.remove(),320)}
- $("app").classList.add("show");placePlay();showBubble(8000)}
+ $("app").classList.add("show");showBubble(8000)}
 addEventListener("pointerdown",dismissSplash,{once:true});
 setTimeout(dismissSplash,2400);
-let playTop=null;
-function placePlay(){if(document.body.classList.contains("detail"))return;const topEl=$("top"),st=$("stage");
- const rulerBottom=topEl.offsetTop+ruler.offsetTop+ruler.offsetHeight;
- const posterH=posters[0].offsetHeight; // cover + fixed 66px cap block, stable
- const posterTop=st.offsetTop+st.offsetHeight*.46+52-posterH/2;
- const y=Math.round(rulerBottom+(posterTop-rulerBottom)*.48)+18; // play key moves down with ruler/date/bubble (+18px), nearer ruler
- if(playTop===null||Math.abs(y-playTop)>.5){playTop=y;$("playTri").style.top=y+"px"}
- $("playTri").classList.add("placed")}
-addEventListener("resize",()=>{render._rw=0;render._bIdx=-1;measurePosters();placePlay();render();if(document.body.classList.contains("detail"))detailGeometry()});addEventListener("orientationchange",()=>setTimeout(()=>{render._rw=0;placePlay()},60));
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if($("splash"))placePlay()});
+addEventListener("resize",()=>{render._rw=0;render._bIdx=-1;measurePosters();render();if(document.body.classList.contains("detail"))detailGeometry()});addEventListener("orientationchange",()=>setTimeout(()=>{render._rw=0},60));
 // ---- advance-cached multi-day playlists: switch at Beijing midnight ----
 function applyDailyConfig(cfg){ // rebuild posters for the new day, no audio preloading
  if(cfg===DAILY_CONFIG){updateDateLabel();return}
@@ -439,7 +426,7 @@ function applyDailyConfig(cfg){ // rebuild posters for the new day, no audio pre
  idx=0;vel=0;target=0;dragging=false;pressing=false;document.body.classList.remove("pressing");
  bubbleKey="";homeCapKey="";render._bk="";render._p=undefined;updateAmbient._pair="";updateAmbient._o0=updateAmbient._o1=undefined;
  goNow(false);pos=target;needlePos=needleTarget;vel=0;
- updateDateLabel();placePlay();render();showBubble(8000);
+ updateDateLabel();render();showBubble(8000);
  dispatchEvent(new CustomEvent("radio-day-changed"))}
 function checkDailyRollover(){const key=beijing().key;
  if(key===activeDateKey)return;activeDateKey=key;
@@ -449,7 +436,7 @@ function scheduleMidnight(){clearTimeout(midnightTimer);
  midnightTimer=setTimeout(()=>{checkDailyRollover();scheduleMidnight()},beijing().msToMidnight+80)}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){checkDailyRollover();scheduleMidnight()}});
 // init at Beijing now
-goNow(false);pos=target;needlePos=needleTarget;vel=0;placePlay();render();loop(performance.now());
+goNow(false);pos=target;needlePos=needleTarget;vel=0;render();loop(performance.now());
 scheduleMidnight();
 setInterval(()=>{checkDailyRollover();if(nowMode&&!dragging)goNow(false)},20000);
 
