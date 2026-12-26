@@ -64,26 +64,28 @@ body.detail #todayBtn{opacity:0;pointer-events:none}
 #stage:active{cursor:grabbing}
 body.detail #stage{transform:none}
 body.detail .poster .cap{visibility:hidden}
-body.detail{--ps:min(68vw,38dvh,340px)}body.detail #track{top:calc(50% - 88px)}
-#track{position:absolute;top:calc(46% + 46px);transition:top .55s cubic-bezier(.22,1,.36,1),padding .55s cubic-bezier(.22,1,.36,1),gap .55s cubic-bezier(.22,1,.36,1);left:0;display:flex;gap:calc(var(--ps)*.04);padding:0 calc(50% - var(--ps)/2);will-change:transform;backface-visibility:hidden}
-.poster{--fa:1;width:var(--ps);transition:width .55s cubic-bezier(.22,1,.36,1);flex:none;text-align:center;position:relative;animation:float 5s ease-in-out infinite;will-change:transform;backface-visibility:hidden}
+/* detail shrink/lift is JS transform-only (scale+translateY in render/loop):
+   --ps, track top/padding/gap never change, so center x cannot wobble */
+body.pressing .poster,body.detail .poster,body.settling .poster{animation-play-state:paused}
+body.detail .poster .glow{opacity:.35}
+#track{position:absolute;top:calc(46% + 46px);left:0;display:flex;gap:calc(var(--ps)*.04);padding:0 calc(50% - var(--ps)/2);will-change:transform;backface-visibility:hidden}
+.poster{--fa:1;width:var(--ps);flex:none;text-align:center;position:relative;animation:float 5s ease-in-out infinite;will-change:transform;backface-visibility:hidden}
 @keyframes float{0%,100%{translate:calc(var(--fa)*-3px) calc(var(--fa)*-14px);rotate:calc(var(--fa)*-1.5deg)}25%{translate:calc(var(--fa)*5px) calc(var(--fa)*-4px);rotate:calc(var(--fa)*.6deg)}50%{translate:calc(var(--fa)*3px) calc(var(--fa)*12px);rotate:calc(var(--fa)*1.4deg)}75%{translate:calc(var(--fa)*-5px) calc(var(--fa)*4px);rotate:calc(var(--fa)*-.5deg)}}
-.poster .glow{position:absolute;inset:4% 2%;width:96%;height:calc(var(--ps)*.92);object-fit:cover;filter:blur(34px) saturate(1.3);opacity:.45;z-index:0;border-radius:12px}
-.poster .cover{width:var(--ps);height:var(--ps);transition:width .55s cubic-bezier(.22,1,.36,1),height .55s cubic-bezier(.22,1,.36,1);object-fit:cover;border-radius:6px;box-shadow:0 18px 44px rgba(0,0,0,.28),inset 0 0 60px rgba(0,0,0,.35);display:block;position:relative;z-index:1}
+.poster .glow{position:absolute;inset:4% 2%;width:96%;height:calc(var(--ps)*.92);object-fit:cover;filter:blur(34px) saturate(1.3);opacity:.45;transition:opacity .55s;z-index:0;border-radius:12px}
+.poster .cover{width:var(--ps);height:var(--ps);object-fit:cover;border-radius:6px;box-shadow:0 18px 44px rgba(0,0,0,.28),inset 0 0 60px rgba(0,0,0,.35);display:block;position:relative;z-index:1}
 .poster .cap{margin-top:16px;height:72px;overflow:hidden;opacity:0;transition:opacity .4s;position:relative;z-index:1}
 .poster .cap .t{font-size:20px;font-weight:900;letter-spacing:.02em}
 .poster .cap .a{font-size:14px;color:var(--mut);margin-top:4px}
 .poster .cap .tag{font-size:12.5px;color:var(--mut);margin-top:5px}
 .poster.center .cap{opacity:1}
 body:after{content:"";position:fixed;inset:-20lvh 0;background:var(--bg);z-index:-1;pointer-events:none}
-#intro{display:none;background:transparent;border:0;box-shadow:none;opacity:0;transform:translateY(8px);transition:opacity .45s,transform .45s;padding:calc(22px + env(safe-area-inset-top)) calc(20px + var(--safeR)) 18px calc(20px + var(--safeL));position:relative;z-index:6;text-align:center;max-width:560px;margin:0 auto;width:100%}
+#intro{position:absolute;top:0;left:0;right:0;display:none;background:transparent;border:0;box-shadow:none;opacity:0;transform:translateY(8px);transition:opacity .45s,transform .45s;padding:calc(22px + env(safe-area-inset-top)) calc(20px + var(--safeR)) 18px calc(20px + var(--safeL));z-index:6;text-align:center;max-width:560px;margin:0 auto;width:100%}
 #intro .slot{font-size:11px;letter-spacing:.18em;color:var(--mut)}
 #intro h2{font-size:21px;font-weight:800;line-height:1.35;margin-top:8px}
 #intro .ar{color:var(--mut);margin-top:5px;font-size:14px}
 #intro .row{font-size:12.5px;line-height:1.55;overflow-wrap:anywhere;color:var(--mut);margin-top:9px;text-align:center}
 #intro .lab{letter-spacing:.22em;font-size:11px;font-weight:700;color:var(--fg35);margin-right:10px}
 body.detail #top,body.detail #playTri{opacity:0;pointer-events:none}
-body.detail #top{height:0;padding:0;overflow:hidden}
 body.detail #intro{display:block;opacity:1;transform:none}
 #player{position:fixed;left:50%;transform:translate(-50%,16px);width:min(448px,calc(100vw - 24px - var(--safeL) - var(--safeR)));height:152px;bottom:calc(12px + var(--safeB));z-index:20;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s,visibility .35s}
 body.playing #player{visibility:visible;opacity:1;transform:translate(-50%,0);pointer-events:auto}
@@ -138,6 +140,7 @@ const SONGS=Object.values(POOL).flatMap(list=>{const n=list.length,start=((DAY*3
 const $=id=>document.getElementById(id);
 const track=$("track"),ruler=$("ruler"),needle=$("needle"),bubble=$("bubble");
 let idx=0,pos=0,vel=0,dragging=false,playing=false,bubbleTimer=null,waveAmp=.55,nowMode=true;
+let lift=0,liftTarget=0,detailScale=1,detailScaleTarget=1,pressing=false; // transform-only detail transition
 let needlePos=0,needleTarget=null; // 49 ticks / 24h: tick i = i*30min, tick pos = i/2-0.5
 const nearestTickPos=p=>Math.max(-.5,Math.min(SONGS.length-.5,Math.round((p+.5)*2)/2-.5));
 const magnetize=p=>{const u=(p+.5)*2;return (u-.9*Math.sin(2*Math.PI*u)/(2*Math.PI))/2-.5}; // strong sticky plateau at each tick, smooth crossing at midpoints
@@ -164,10 +167,10 @@ function render(){
  else if(dragging||needleTarget===null){needlePos+=(magnetize(pos)-needlePos)*.6;if(!dragging&&pos===target&&Math.abs(target-needlePos)<.002)needlePos=target}
  else{needlePos+=(needleTarget-needlePos)*.3;if(Math.abs(needleTarget-needlePos)<.002)needlePos=needleTarget}
  const ps=posters[0].offsetWidth,w=ps*1.04;
- track.style.transform=`translate3d(${-pos*w}px,-50%,0)`;
- const lean=Math.max(-5,Math.min(5,-vel*17));
+ track.style.transform=`translate3d(${(-pos*w).toFixed(2)}px,calc(-50% + ${lift.toFixed(2)}px),0)`;
+ const lean=(pressing||document.body.classList.contains("detail"))?0:Math.max(-5,Math.min(5,-vel*17));
  posters.forEach((p,i)=>{const d=Math.abs(i-pos);if(d>3.2){if(p._far!==1){p._far=1;p.style.opacity=.32;p.style.zIndex=60;p.classList.remove("center")}return}p._far=0;const near=Math.max(0,1-d),ns=near*near*(3-2*near);
-  const sc=Math.max(.74,1-.12*Math.pow(d,.85))+.045*ns*ns;
+  const sc=(Math.max(.74,1-.12*Math.pow(d,.85))+.045*ns*ns)*detailScale;
   const base=+p.dataset.rot||0,off=+p.dataset.off||0;
   const fa=1-.65*ns;if(Math.abs((p._fa??-1)-fa)>.02){p._fa=fa;p.style.setProperty("--fa",fa.toFixed(3))}
   p.style.transform=`translateY(${(off*.3*(1-ns)-7*ns).toFixed(1)}px) rotate(${(base*(1-ns)+lean*(0.35+near*.65)).toFixed(2)}deg) scale(${sc.toFixed(3)})`;
@@ -198,7 +201,11 @@ function go(i,announce){nowMode=false;needleTarget=nearestTickPos(i);idx=Math.ma
 let target=0;
 let lastFrame=performance.now();
 function loop(now){const dt=Math.min(32,now-lastFrame||16);lastFrame=now;
- if(!dragging){const dist=target-pos,far=Math.abs(dist)>.5;
+ const k=1-Math.exp(-dt/150);lift+=(liftTarget-lift)*k;detailScale+=(detailScaleTarget-detailScale)*k;
+ if(Math.abs(liftTarget-lift)<.05)lift=liftTarget;if(Math.abs(detailScaleTarget-detailScale)<.0005)detailScale=detailScaleTarget;
+ if(document.body.classList.contains("settling")&&lift===liftTarget&&detailScale===detailScaleTarget)document.body.classList.remove("settling");
+ if(pressing&&!dragging){vel=0} // tap: pos locked, no spring jitter
+ else if(!dragging){const dist=target-pos,far=Math.abs(dist)>.5;
   if(Math.abs(dist)<.4&&Math.abs(vel)<.09){pos+=dist*(1-Math.exp(-dt/105));vel*=Math.pow(.6,dt/16)}
   else{vel+=dist*(far?0.00003:0.00009)*dt*dt;vel*=Math.pow(far?0.92:0.65,dt/16);pos+=vel*(dt/16)}
   if(Math.abs(target-pos)<.0015&&Math.abs(vel)<.01){pos=target;vel=0;
@@ -209,7 +216,7 @@ function loop(now){const dt=Math.min(32,now-lastFrame||16);lastFrame=now;
 let startX=0,startPos=0,moved=0,lastX=0,lastT=0;
 const stage=$("stage");stage.addEventListener("dragstart",e=>e.preventDefault());stage.addEventListener("contextmenu",e=>e.preventDefault());ruler.addEventListener("contextmenu",e=>e.preventDefault());
 let pressActive=false,wasDrag=false;
-stage.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;pressActive=true;wasDrag=false;moved=0;startX=lastX=e.clientX;lastT=performance.now();stage.setPointerCapture(e.pointerId)});
+stage.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;pressing=true;document.body.classList.add("pressing");pressActive=true;wasDrag=false;moved=0;startX=lastX=e.clientX;lastT=performance.now();stage.setPointerCapture(e.pointerId)});
 const rubber=v=>{const hi=SONGS.length-1;
  if(v<0)return -0.62*(1-Math.exp(v/0.62));
  if(v>hi)return hi+0.62*(1-Math.exp(-(v-hi)/0.62));return v};
@@ -220,7 +227,7 @@ stage.addEventListener("pointermove",e=>{if(!pressActive)return;moved=e.clientX-
  vel=vel*.65+inst*.35;lastX=e.clientX;lastT=now;
  const ni=Math.round(Math.max(0,Math.min(SONGS.length-1,pos)));
  if(ni!==idx){idx=ni;showBubble();if(playing){$("intro").innerHTML=introHTML(SONGS[idx]);scheduleDragLoad(ni)}}});
-function endDrag(){pressActive=false;if(!dragging||rDrag)return;dragging=false;
+function endDrag(){pressActive=false;setTimeout(()=>{pressing=false;document.body.classList.remove("pressing")},380); // keep frozen through click->detailif(!dragging||rDrag)return;dragging=false;
  vel=Math.max(-.38,Math.min(.38,vel));target=Math.round(Math.max(0,Math.min(SONGS.length-1,Math.abs(vel)<.015?pos:pos+vel*7)));needleTarget=nearestTickPos(target);idx=target;showBubble();if(playing)loadSong(idx)}
 stage.addEventListener("pointerup",endDrag);
 stage.addEventListener("pointercancel",endDrag);
@@ -288,18 +295,29 @@ function createController(){if(!apiRef||controller||controllerCreating||fallback
   if(playing&&targetIdx!==null){if(trackUri(targetIdx)!==uri)c.loadUri(trackUri(targetIdx));
    tryPlay(playSeq,targetIdx)}})}
 function updatePlayTri(){$("playTri").setAttribute("aria-label","播放")}
-function enterDetail(){document.body.classList.add("detail");
- $("intro").innerHTML=introHTML(SONGS[idx]);updatePlayTri();placePlay()}
+function detailGeometry(){ // poster fully below intro, gaps to intro + card
+ const ps=posters[0].offsetWidth,stageEl=$("stage"),introEl=$("intro");
+ const introBottom=introEl.getBoundingClientRect().bottom;
+ const cardTop=innerHeight-12-152-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--safeB"))||0);
+ const avail=cardTop-18-(introBottom+18);
+ detailScaleTarget=Math.max(.66,Math.min(.86,avail/ps));
+ const half=ps*detailScaleTarget/2;
+ const centerY=Math.max(introBottom+18+half,Math.min(cardTop-18-half,(introBottom+18+cardTop-18)/2));
+ const baseCenterY=stageEl.getBoundingClientRect().top+stageEl.offsetHeight*.46+46-44; // track center - cap offset
+ liftTarget=centerY-baseCenterY-44*(1-detailScaleTarget)} // scale origin is poster element center (incl. cap)
+function enterDetail(){document.body.classList.remove("settling");document.body.classList.add("detail");
+ $("intro").innerHTML=introHTML(SONGS[idx]);detailGeometry();updatePlayTri();placePlay()}
 function startPlay(i,detail){
  if(playing&&i===idx&&targetIdx===i){if(detail)enterDetail();return}
  playing=true;nowMode=false;
  if(i!==idx){idx=i;target=i;needleTarget=nearestTickPos(i);showBubble()}
  loadSong(idx); // synchronous play() inside the tap gesture (detail page)
  document.body.classList.add("playing");
- if(detail)document.body.classList.add("detail");
+ if(detail)enterDetail();
  updatePlayTri();placePlay()}
 function stopPlay(){playing=false;targetIdx=null;playSeq++;
- clearTimeout(dragLoadTimer);
+ clearTimeout(dragLoadTimer);liftTarget=0;detailScaleTarget=1;
+ document.body.classList.add("settling"); // float stays frozen until lift/scale settle
  document.body.classList.remove("playing","detail");
  if(controller)try{controller.pause()}catch(e){}
  updatePlayTri();showBubble();placePlay()}
@@ -334,7 +352,7 @@ function placePlay(){if(document.body.classList.contains("detail"))return;const 
  const y=Math.round((rulerBottom+posterTop)/2);
  if(playTop===null||Math.abs(y-playTop)>.5){playTop=y;$("playTri").style.top=y+"px"}
  $("playTri").classList.add("placed")}
-addEventListener("resize",()=>{render._rw=0;placePlay()});addEventListener("orientationchange",()=>setTimeout(()=>{render._rw=0;placePlay()},60));
+addEventListener("resize",()=>{render._rw=0;placePlay();if(document.body.classList.contains("detail"))detailGeometry()});addEventListener("orientationchange",()=>setTimeout(()=>{render._rw=0;placePlay()},60));
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if($("splash"))placePlay()});
 // init at Beijing now
 goNow(false);pos=target;needlePos=needleTarget;vel=0;placePlay();render();loop();
