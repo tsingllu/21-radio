@@ -11,7 +11,7 @@
 @media (prefers-color-scheme:dark){:root{--bg:#0d0b0a;--fg:#f2f2f2;--fg35:rgba(242,242,242,.35);--mut:rgba(242,242,242,.55);--surface2:rgba(242,242,242,.07);--border:rgba(242,242,242,.14);--bubbleBg:rgba(28,28,30,.52);--bubbleBorder:rgba(255,255,255,.20);--glassBg:rgba(255,255,255,.045);--glassBorder:rgba(255,255,255,.07);--tick:rgba(242,242,242,.9);--needle:rgba(255,255,255,.95);--needleGlow:rgba(255,255,255,.45);--row:rgba(242,242,242,.72);--ambBright:.62;--ambSat:1.45;--ambA:rgba(13,11,10,.08);--ambB:rgba(13,11,10,.42);--ambC:rgba(13,11,10,.78);--ambD:rgba(13,11,10,.74);--ambE:rgba(13,11,10,.16);--ambF:rgba(13,11,10,.24);--ambG:rgba(13,11,10,.86)}}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg);height:100lvh;min-height:100lvh}body{position:fixed;inset:0;width:100%;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;height:100lvh;min-height:100lvh;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-text-size-adjust:100%;overscroll-behavior:none}img{-webkit-user-drag:none;user-drag:none}
-#splash{position:fixed;left:0;right:0;top:0;height:100dvh;background:var(--bg);z-index:50;display:grid;grid-template-rows:1.18fr auto .82fr;text-align:center}
+#splash{position:fixed;left:0;right:0;top:0;height:100dvh;background:var(--bg);z-index:50;display:grid;grid-template-rows:1.18fr auto .82fr;text-align:center;pointer-events:none;touch-action:none;transition:opacity .3s}
 .splash-top{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:56px}
 #splash .tuning{position:absolute;top:50%;left:0;right:0;transform:translateY(-50%);font-size:11px;letter-spacing:.3em;color:var(--mut);transition:opacity .85s}
 #splash .ruler-mini{display:flex;gap:4px;align-items:flex-end;width:min(58vw,270px);justify-content:space-between;transition:opacity .85s}
@@ -24,7 +24,7 @@ html{background:var(--bg);height:100lvh;min-height:100lvh}body{position:fixed;in
 .splash-bot{position:relative}
 #usage{position:absolute;bottom:0;left:calc(20px + var(--safeL));right:calc(20px + var(--safeR));padding-bottom:calc(34px + var(--safeB));font-size:10.5px;line-height:19px;color:var(--fg35);transition:opacity .95s}
 .fadeout{opacity:0!important;pointer-events:none}
-#app{position:fixed;left:0;right:0;top:0;height:100dvh;overflow:hidden;display:flex;flex-direction:column;opacity:0;transform:translateY(26px);transition:opacity .9s,transform .9s}
+#app{position:fixed;left:0;right:0;top:0;height:100dvh;overflow:hidden;display:flex;flex-direction:column;opacity:0;transform:translateY(26px);transition:opacity .45s,transform .45s}
 #app.show{opacity:1;transform:none}
 #top{padding:var(--topPad) calc(16px + var(--safeR)) 0 calc(16px + var(--safeL));text-align:center;transition:opacity .35s;max-height:244px}
 #todayBtn{position:absolute;top:calc(14px + env(safe-area-inset-top));right:calc(16px + var(--safeR));padding:7px 10px;font-size:10px;letter-spacing:.22em;color:var(--fg);background:var(--surface2);border:1px solid var(--border);border-radius:999px;z-index:40;cursor:pointer;font-family:inherit;transition:opacity .5s}
@@ -47,17 +47,17 @@ body.detail #todayBtn{opacity:0;pointer-events:none}
 .todayRow a{font-size:11px;color:var(--mut);text-decoration:none;flex:none}
 #todayNote{font-size:11px;line-height:18px;color:var(--mut);margin-top:12px}
 #date{font-size:10px;letter-spacing:.32em;font-weight:500;text-align:center;color:var(--mut);text-transform:uppercase}
-#bubbleWrap{position:relative;height:47px;width:min(80vw,540px);margin:10px auto 0}#bubble{position:absolute;top:0;will-change:transform,opacity;left:0;transform:translate3d(-50%,0,0);white-space:nowrap;max-width:calc(100vw - 32px - var(--safeL) - var(--safeR));overflow:hidden;text-overflow:ellipsis;text-align:left;background:var(--bubbleBg);-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);border:1px solid var(--bubbleBorder);border-radius:12px;padding:7px 12px;box-shadow:0 8px 24px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.22);opacity:0;transition:opacity .6s}
+#bubbleWrap{position:relative;height:47px;width:min(80vw,540px);margin:10px auto 0}#bubble{position:absolute;top:0;will-change:transform,opacity;left:0;transform:translate3d(-50%,0,0);white-space:nowrap;max-width:calc(100vw - 32px - var(--safeL) - var(--safeR));overflow:hidden;text-overflow:ellipsis;text-align:left;background:var(--bubbleBg);-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);border:1px solid var(--bubbleBorder);border-radius:12px;padding:7px 12px;box-shadow:0 8px 24px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.22);opacity:0;transition:opacity .6s}
 #bubble b{font-size:13.5px;line-height:1.25;font-weight:700;overflow:hidden;text-overflow:ellipsis}
 #bubble span{display:block;font-size:11.5px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;color:var(--mut);margin-top:1px}
 #bubble.on{opacity:1}
 #ruler{position:relative;height:50px;width:min(80vw,540px);margin:10px auto 0;touch-action:none;cursor:pointer}
 #ticks{position:absolute;left:0;right:0;bottom:12px;height:38px;display:flex;align-items:flex-end;justify-content:space-between}
-#ticks i{display:block;width:1px;flex:none;background:var(--tick);opacity:.22;transform-origin:bottom;will-change:transform,opacity}
+#ticks i{display:block;width:1px;flex:none;background:var(--tick);opacity:.22;transform-origin:bottom}
 #needle{position:absolute;bottom:12px;left:0;width:2px;height:38px;background:var(--needle);box-shadow:0 0 10px var(--needleGlow);transform:translate3d(-1px,0,0);transform-origin:bottom;will-change:transform,opacity;z-index:2}
 #needle:after{content:"";position:absolute;bottom:-11px;left:50%;transform:translateX(-50%);border:4px solid transparent;border-bottom-color:var(--fg)}
 #playTri{position:absolute;left:50%;top:300px;transform:translate(-50%,-50%);background:none;border:0;color:var(--fg);cursor:pointer;padding:10px;z-index:120;opacity:0;transition:opacity .5s;line-height:0}#playTri.placed{opacity:1}
-#stage{flex:1;position:relative;z-index:1;overflow:visible;touch-action:none;cursor:grab;transition:transform .6s}
+#stage{flex:1;position:relative;z-index:1;overflow:visible;touch-action:none;cursor:grab}
 #stage,#track,.poster,.poster *{touch-action:none;-webkit-touch-callout:none}
 .poster img,.poster .cap,#bubble,#intro{pointer-events:none}
 #stage:active{cursor:grabbing}
@@ -65,16 +65,16 @@ body.detail #stage{transform:none}
 body.detail .poster .cap{visibility:hidden}
 /* detail shrink/lift is JS transform-only (scale+translateY in render/loop):
    --ps, track top/padding/gap never change, so center x cannot wobble */
-body.detail .poster .glow{opacity:.5}
+body.detail .poster.center .glow{opacity:.5;visibility:visible}
 body.detail .poster:not(.center) .glow{opacity:0}
 #track{position:absolute;top:calc(46% + 52px);left:0;display:flex;gap:calc(var(--ps)*.04);padding:0 calc(50% - var(--ps)/2);will-change:transform;backface-visibility:hidden}
-.poster{--fa:1;width:var(--ps);flex:none;text-align:center;position:relative;animation:float 5s ease-in-out infinite;will-change:transform;backface-visibility:hidden;transition:translate .55s ease,rotate .55s ease}
+.poster{--fa:1;width:var(--ps);flex:none;text-align:center;position:relative;animation:float 5s ease-in-out infinite;backface-visibility:hidden}
 .poster.center{animation:centerFloat 4.6s ease-in-out infinite}
 body.detail .poster.center{animation:detailFloat 5.2s ease-in-out infinite;rotate:0deg}
 @keyframes centerFloat{0%,100%{translate:0 -16px;rotate:-1deg}50%{translate:3px -4px;rotate:.8deg}}
 @keyframes detailFloat{0%,100%{translate:0 -7px;rotate:0deg}50%{translate:0 1px;rotate:0deg}}
 @keyframes float{0%,100%{translate:calc(var(--fa)*-3px) calc(var(--fa)*-14px);rotate:calc(var(--fa)*-1.5deg)}25%{translate:calc(var(--fa)*5px) calc(var(--fa)*-4px);rotate:calc(var(--fa)*.6deg)}50%{translate:calc(var(--fa)*3px) calc(var(--fa)*12px);rotate:calc(var(--fa)*1.4deg)}75%{translate:calc(var(--fa)*-5px) calc(var(--fa)*4px);rotate:calc(var(--fa)*-.5deg)}}
-.poster .glow{position:absolute;inset:4% 2%;width:96%;height:calc(var(--ps)*.92);object-fit:cover;filter:blur(34px) saturate(1.3);opacity:0;transition:opacity .55s;z-index:0;border-radius:12px}.poster.center .glow{opacity:.10}
+.poster .glow{position:absolute;inset:4% 2%;width:96%;height:calc(var(--ps)*.92);object-fit:cover;filter:blur(28px) saturate(1.3);opacity:0;visibility:hidden;transition:opacity .55s;z-index:0;border-radius:12px}.poster.center .glow{opacity:.10;visibility:visible}
 .poster .cover{width:var(--ps);height:var(--ps);object-fit:cover;border-radius:6px;box-shadow:0 18px 44px rgba(0,0,0,.28),inset 0 0 60px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25);outline:1px solid rgba(255,255,255,.10);display:block;position:relative;z-index:1}
 .poster .cap{text-align:center;margin-top:10px;height:56px;overflow:hidden;opacity:0;visibility:hidden;position:relative;z-index:1}
 #homeCap{position:absolute;left:50%;transform:translateX(-50%);top:calc(46% + 52px + var(--ps)/2 + 12px);width:min(92vw,560px);height:56px;overflow:hidden;text-align:center;z-index:5;pointer-events:none;transition:opacity .35s}
@@ -88,8 +88,8 @@ body.detail #homeCap{opacity:0;visibility:hidden}
 .poster.center .cap{opacity:1}
 body:after{content:"";position:fixed;inset:-20lvh 0;background:var(--bg);z-index:-2;pointer-events:none}
 #ambient{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:var(--bg)}
-#ambient .amb-layer{position:absolute;inset:-18lvh -24vw;background-size:cover;background-position:center;filter:blur(100px) saturate(var(--ambSat)) brightness(var(--ambBright)) contrast(1.05);opacity:0;transform:scale(1.10);transition:transform 2.4s ease;will-change:opacity,transform}
-#ambient .amb-layer.on{transform:scale(1.08)}
+#ambient .amb-layer{position:absolute;inset:-10lvh -14vw;background-size:cover;background-position:center;filter:blur(56px) saturate(var(--ambSat)) brightness(var(--ambBright)) contrast(1.05);opacity:0;transform:scale(1.06)}
+#ambient .amb-layer.on{transform:scale(1.06)}
 #ambient:after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 42%,var(--ambA),var(--ambB) 72%,var(--ambC)),linear-gradient(180deg,var(--ambD),var(--ambE) 34%,var(--ambF) 66%,var(--ambG))}
 #intro{position:absolute;top:0;left:0;right:0;display:none;background:transparent;border:0;box-shadow:none;opacity:0;transform:translateY(8px);transition:opacity .45s,transform .45s;padding:calc(10px + env(safe-area-inset-top)) calc(24px + var(--safeR)) 10px calc(24px + var(--safeL));z-index:6;text-align:center;max-width:560px;margin:0 auto;width:100%}
 #intro .slot{font-size:10px;line-height:1.3;letter-spacing:.18em;color:var(--mut);font-weight:500}
@@ -100,9 +100,9 @@ body:after{content:"";position:fixed;inset:-20lvh 0;background:var(--bg);z-index
 #intro .lab{letter-spacing:.24em;font-size:10.5px;font-weight:800;color:var(--mut);margin-right:10px}
 body.detail #top,body.detail #playTri{opacity:0;pointer-events:none}
 body.detail #intro{display:block;opacity:1;transform:none}
-#player{position:fixed;left:50%;transform:translate(-50%,16px);width:min(400px,calc(100vw - 48px - var(--safeL) - var(--safeR)));height:120px;bottom:calc(10px + var(--safeB));z-index:20;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s,visibility .35s;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+#player{position:fixed;left:50%;transform:translate(-50%,16px);width:min(400px,calc(100vw - 48px - var(--safeL) - var(--safeR)));height:152px;bottom:calc(10px + var(--safeB));z-index:20;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s,visibility .35s;box-shadow:0 18px 50px rgba(0,0,0,.45)}
 body.playing #player{visibility:visible;opacity:1;transform:translate(-50%,0);pointer-events:auto}
-#player{background:#282828;border-radius:16px;overflow:hidden}#player iframe{width:100%;height:100%;border:0;border-radius:16px;display:block;visibility:hidden}#player.ready iframe{visibility:visible}#cardWait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.55);font-size:12px;letter-spacing:.2em}#player.ready #cardWait{display:none}
+#player{background:#282828;border-radius:16px;overflow:hidden}#spotifyMount{height:152px;background:#282828}#player iframe{width:100%;height:152px;background:#282828;border:0;border-radius:16px;display:block;visibility:hidden}#player.ready iframe{visibility:visible}#cardWait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.55);font-size:12px;letter-spacing:.2em}#player.ready #cardWait{display:none}
 
 </style></head><body>
 <div id="splash">
@@ -137,8 +137,8 @@ body.playing #player{visibility:visible;opacity:1;transform:translate(-50%,0);po
  <button id="playTri" aria-label="播放"><svg width="15" height="15" viewBox="0 0 15 15"><path d="M3 1.5 L13 7.5 L3 13.5 Z" fill="currentColor"/></svg></button>
  <div id="stage"><div id="track"></div><div id="homeCap"></div></div>
 </div>
-<div id="player"><div id="cardWait">正在调频…</div><div id="spotifyMount" style="position:absolute;inset:0"></div></div>
-<script>setTimeout(function(){var sp=document.getElementById("splash");if(sp)sp.remove();var ap=document.getElementById("app");if(ap)ap.classList.add("show")},8200)</script>
+<div id="player"><div id="cardWait">正在调频…</div><div id="spotifyMount" style="position:absolute;inset:0;height:152px;background:#282828"></div></div>
+<script>setTimeout(function(){var sp=document.getElementById("splash");if(sp)sp.remove();var ap=document.getElementById("app");if(ap)ap.classList.add("show")},4000)</script>
 <script src="daily.js"></script>
 <script>
 // ===== 每日曲目配置（可提前缓存多天，北京时间 0 点自动切换）=====
@@ -198,13 +198,13 @@ let needlePos=0,needleTarget=null; // 49 ticks / 24h: tick i = i*30min, tick pos
 const nearestTickPos=p=>Math.max(-.5,Math.min(SONGS.length-.5,Math.round((p+.5)*2)/2-.5));
 const magnetize=p=>{const u=(p+.5)*2;return (u-.9*Math.sin(2*Math.PI*u)/(2*Math.PI))/2-.5}; // strong sticky plateau at each tick, smooth crossing at midpoints
 const centerMagnet=p=>{const c=Math.round(Math.max(0,Math.min(SONGS.length-1,p))),d=c-p,a=Math.abs(d);return a>=.3?p:p+d*.55*Math.pow(1-a/.3,1.4)};
-let posters=[],covers=[],psCache=0,stepCache=0;
+let posters=[],covers=[],glows=[],psCache=0,stepCache=0;
 function measurePosters(){psCache=posters[0]?posters[0].offsetWidth:0;stepCache=psCache*1.04;return psCache}
 function buildPosters(){track.replaceChildren();
 SONGS.forEach((s,i)=>{const d=document.createElement("div");d.className="poster";
- const off=((i*47)%97)-48,rot=((i*29)%9)-4;d.dataset.rot=rot;d.dataset.off=off;d.style.setProperty("--fa",(0.55+((i*37)%50)/100).toFixed(2));d.style.animationDuration=(3.6+(i%7)*.55)+"s";d.style.animationDelay=(-(i%11)*.71)+"s";d.innerHTML=`<img class="glow" loading="lazy" decoding="async" src="${s.cover}" alt=""><img class="cover" loading="lazy" decoding="async" src="${s.cover}" alt="" style="transform:translateY(${off*.5}px) rotate(${rot*1.3}deg)"><div class="cap"><div class="t">${s.title}</div><div class="a">${s.artist}</div><div class="tag">${s.why}</div></div>`;
+ const off=((i*47)%97)-48,rot=((i*29)%9)-4;d.dataset.rot=rot;d.dataset.off=off;d.style.setProperty("--fa",(0.55+((i*37)%50)/100).toFixed(2));d.style.animationDuration=(3.6+(i%7)*.55)+"s";d.style.animationDelay=(-(i%11)*.71)+"s";d.innerHTML=`<img class="glow" loading="lazy" decoding="async" alt=""><img class="cover" loading="lazy" decoding="async" src="${s.cover}" alt="" style="transform:translateY(${off*.5}px) rotate(${rot*1.3}deg)"><div class="cap"><div class="t">${s.title}</div><div class="a">${s.artist}</div><div class="tag">${s.why}</div></div>`;
  d.onclick=()=>{if(!wasDrag&&Math.abs(moved)<6)posterTap(i)};track.appendChild(d)});
-posters=[...track.children];covers=posters.map(p=>p.querySelector('.cover'));measurePosters()}
+posters=[...track.children];covers=posters.map(p=>p.querySelector('.cover'));glows=posters.map(p=>p.querySelector('.glow'));measurePosters()}
 buildPosters();
 for(let i=0;i<49;i++){const t=document.createElement("i");const h=i%2===0?16:10;t.dataset.h=h;t.style.height=h+"px";$("ticks").appendChild(t)}
 const ticks=[...$("ticks").children];
@@ -224,13 +224,13 @@ function updateAmbient(){ // background tint crossfades continuously with slide 
   ambLayers[0].style.backgroundImage=`url("${SONGS[i0].cover}")`;
   ambLayers[1].style.backgroundImage=`url("${SONGS[i1].cover}")`;
   ambLayers[0].classList.add("on");ambLayers[1].classList.add("on")}
- const o0=(.72*(1-f)).toFixed(3),o1=(.72*f).toFixed(3);
+ const o0=(.72*(1-f)).toFixed(2),o1=(.72*f).toFixed(2);
  if(updateAmbient._o0!==o0){updateAmbient._o0=o0;ambLayers[0].style.opacity=o0}
  if(updateAmbient._o1!==o1){updateAmbient._o1=o1;ambLayers[1].style.opacity=o1}}
 let homeCapKey="";function updateHomeCap(){const ci=centeredIdx(),s=SONGS[ci];if(!s)return;const key=ci+"|"+s.title;if(key!==homeCapKey){homeCapKey=key;$("homeCap").innerHTML=`<div class="t">${s.title}</div><div class="a">${s.artist}</div><div class="tag">${s.why}</div>`}}
 function updateBubble(){idx=Math.max(0,Math.min(SONGS.length-1,Math.floor(needlePos+0.5)));const s=SONGS[idx],key=fmt(posMin())+"|"+idx;
  updateAmbient();
- if(key!==bubbleKey){bubbleKey=key;bubble.innerHTML="<b>"+fmt(posMin())+" · "+s.title+"</b><span>"+s.artist+"</span>"}}
+ if(key!==bubbleKey){bubbleKey=key;if(!bubble.firstChild)bubble.innerHTML="<b></b><span></span>";bubble.children[0].textContent=fmt(posMin())+" · "+s.title;bubble.children[1].textContent=s.artist}}
 function showBubble(ms=2600){updateBubble();
  bubble.classList.add("on");clearTimeout(bubbleTimer);bubbleTimer=setTimeout(()=>bubble.classList.remove("on"),ms)}
 function render(){
@@ -240,8 +240,8 @@ function render(){
  track.style.transform=`translate3d(${(-pos*w).toFixed(2)}px,calc(-50% + ${lift.toFixed(2)}px),0)`;
  const lean=document.body.classList.contains("detail")?0:Math.max(-5,Math.min(5,-vel*1.9));
  posters.forEach((p,i)=>{const rel=i-pos,d=Math.abs(rel);
-  if(d>3.2){if(!p._far){p._far=1;p.style.visibility="hidden"}return}
-  if(p._far){p._far=0;p.style.visibility=""}
+  if(d>3.2){if(!p._far){p._far=1;p.style.visibility="hidden";p.style.animationPlayState="paused"}return}
+  if(p._far){p._far=0;p.style.visibility="";p.style.animationPlayState=""}
   const near=Math.max(0,1-d),ns=near*near*(3-2*near);
   const sc=(Math.max(.74,1-.12*Math.pow(d,.85))+.065*ns*ns)*detailScale; // center enlarged
   const base=+p.dataset.rot||0,rot=base,off=+p.dataset.off||0;
@@ -254,15 +254,15 @@ function render(){
    const ct=`translateY(${(off*.5*tiltF).toFixed(1)}px) rotate(${(rot*1.3*tiltF).toFixed(2)}deg)`;
    if(cov._ct!==ct){cov._ct=ct;cov.style.transform=ct}}
   const zi=100-Math.round(d*10);if(p._zi!==zi){p._zi=zi;p.style.zIndex=zi}
-  const cen=d<.5;if(p._cen!==cen){p._cen=cen;p.classList.toggle("center",cen)}});
+  const cen=d<.5;if(p._cen!==cen){p._cen=cen;p.classList.toggle("center",cen);if(cen&&glows[i]&&!glows[i].src)glows[i].src=SONGS[i].cover}});
  updateBubble();updateHomeCap();
  const frac=Math.max(0,Math.min(1,(needlePos+0.5)/SONGS.length));
  if(!render._rw||render._rs!==innerWidth){render._rw=ruler.offsetWidth;render._rs=innerWidth}
  const wrapW=render._rw,bx=frac*wrapW;
- if(bubbleKey!==render._bk){render._bk=bubbleKey;render._bw=bubble.offsetWidth||180}
+ if(idx!==render._bIdx){render._bIdx=idx;render._bw=bubble.offsetWidth||180}
  const bw=render._bw||180;
  bubble.style.transform=`translate3d(${(Math.max(bw/2,Math.min(wrapW-bw/2,bx))-bw/2).toFixed(1)}px,0,0)`;
- updateBubble();if(dragging){bubble.classList.add("on");clearTimeout(bubbleTimer)}
+ if(dragging){bubble.classList.add("on");clearTimeout(bubbleTimer)}
  const nowW=performance.now(),dtW=Math.min(50,Math.max(1,nowW-(render._t||nowW)));render._t=nowW;
  const speedW=Math.abs(pos-(render._p??pos));render._p=pos;
  const ampTarget=dragging?1:Math.max(.78,Math.min(1,.78+Math.abs(vel)*.24+speedW*3));
@@ -291,11 +291,13 @@ function loop(now){const dt=Math.min(32,now-lastFrame||16);lastFrame=now;
   if(Math.abs(target-pos)<.0015&&Math.abs(vel)<.02){pos=target;vel=0;idx=target}
   const ni=Math.round(Math.max(0,Math.min(SONGS.length-1,pos)));
   if(ni!==idx){idx=ni;showBubble();if(playing&&ni===targetIdx)$("intro").innerHTML=introHTML(SONGS[idx])}}
- render();requestAnimationFrame(loop)}
+ const needleGoal=dragging?pos:(needleTarget!==null?needleTarget:target);
+ const active=dragging||Math.abs(target-pos)>.0015||Math.abs(vel)>.02||Math.abs(liftTarget-lift)>.05||Math.abs(detailScaleTarget-detailScale)>.0005||(detailBlend>.001&&detailBlend<.999)||Math.abs(stretch)>.05||Math.abs(stretchVel)>.05||Math.abs(needleGoal-needlePos)>.002||waveAmp>.79;
+ if(active)render();requestAnimationFrame(loop)}
 let startX=0,startPos=0,moved=0,lastX=0,lastT=0;
 const stage=$("stage");stage.addEventListener("dragstart",e=>e.preventDefault());stage.addEventListener("contextmenu",e=>e.preventDefault());ruler.addEventListener("contextmenu",e=>e.preventDefault());
 let pressActive=false,wasDrag=false;
-stage.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;pressing=true;document.body.classList.add("pressing");pressActive=true;wasDrag=false;moved=0;startX=lastX=e.clientX;lastT=performance.now();stage.setPointerCapture(e.pointerId)});
+stage.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;pressing=true;document.body.classList.add("pressing");pressActive=true;wasDrag=false;moved=0;startX=lastX=e.clientX;lastT=performance.now();try{stage.setPointerCapture(e.pointerId)}catch(err){}});
 const rubber=v=>{const hi=SONGS.length-1;
  if(v<0)return -0.38*(1-Math.exp(v/0.38));
  if(v>hi)return hi+0.38*(1-Math.exp(-(v-hi)/0.38));return v};
@@ -316,7 +318,7 @@ let rDrag=false;
 function rulerTo(e){const r=ruler.getBoundingClientRect();const f=Math.max(0,Math.min(.999,(e.clientX-r.left)/r.width));
  const np=f*SONGS.length-0.5;vel=vel*.6+(np-pos)*6;pos=np;const ni=Math.floor(f*SONGS.length);
  if(ni!==idx){idx=ni;showBubble();if(playing){$("intro").innerHTML=introHTML(SONGS[idx]);scheduleDragLoad(ni)}}}
-ruler.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;nowMode=false;needleTarget=null;rDrag=true;dragging=true;ruler.setPointerCapture(e.pointerId);rulerTo(e)});
+ruler.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;nowMode=false;needleTarget=null;rDrag=true;dragging=true;try{ruler.setPointerCapture(e.pointerId)}catch(err){}rulerTo(e)});
 ruler.addEventListener("pointermove",e=>{if(rDrag)rulerTo(e)});
 ruler.addEventListener("pointerup",()=>{rDrag=false;dragging=false;target=Math.round(Math.max(0,Math.min(SONGS.length-1,pos)));needleTarget=target;idx=target;showBubble();if(playing)loadSong(idx)});
 ruler.addEventListener("pointercancel",()=>{rDrag=false;dragging=false;target=Math.round(Math.max(0,Math.min(SONGS.length-1,pos)));needleTarget=target;idx=target;showBubble();if(playing)loadSong(idx)});
@@ -347,7 +349,7 @@ function loadSong(i){targetIdx=i;const seq=++playSeq;
   const fr=document.createElement("iframe");
   fr.src="https://open.spotify.com/embed/track/"+SONGS[i].id+"?utm_source=generator&theme=0&autoplay=1";
   fr.allow="autoplay;clipboard-write;encrypted-media;fullscreen;picture-in-picture";
-  fr.title=SONGS[i].title+" - "+SONGS[i].artist;
+  fr.title=SONGS[i].title+" - "+SONGS[i].artist;fr.height="152";fr.style.height="152px";fr.style.background="#282828";
   fr.onload=()=>{if(playing&&seq===playSeq&&targetIdx===i&&currentFrame===fr)
    $("player").classList.add("ready")};
   currentFrame=fr;$("spotifyMount").replaceChildren(fr);
@@ -371,7 +373,7 @@ function updatePlayTri(){$("playTri").setAttribute("aria-label","播放")}
 function detailGeometry(){ // poster fully below intro, gaps to intro + card
  const ps=psCache||measurePosters(),stageEl=$("stage"),introEl=$("intro");
  const introBottom=introEl.getBoundingClientRect().bottom;
- const cardTop=innerHeight-10-120-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--safeB"))||0);
+ const cardTop=innerHeight-10-152-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--safeB"))||0);
  const avail=cardTop-36-(introBottom+36);
  // centre poster ~68vw actual (render adds 1.065 centre factor), capped by vertical room;
  // neighbours stay exposed at the edges, poster sits lower (62% toward the card)
@@ -406,11 +408,14 @@ function posterTap(i){
 // Playback only happens on the detail page: tapping the triangle or a poster
 // enters detail and autoplays there; the ruler page itself never plays.
 $("playTri").onclick=()=>startPlay(idx,true);
-// splash: fixed hold only — covers load lazily, no song/cover preloading
-const start=Date.now();
-setTimeout(()=>{$("splashMid").classList.add("fadeout");$("tuning").classList.add("fadeout");$("mini").classList.add("fadeout");
-  setTimeout(()=>{$("usage").classList.add("fadeout");
-   setTimeout(()=>{const sp=$("splash");if(sp)sp.remove();$("app").classList.add("show");placePlay();showBubble(8000)},950)},1050)},Math.max(0,5200-(Date.now()-start)));
+// splash: brief, non-blocking (pointer-events:none) — first touch dismisses
+// it immediately and that same gesture already slides the posters underneath.
+let splashGone=false;
+function dismissSplash(){if(splashGone)return;splashGone=true;
+ const sp=$("splash");if(sp){sp.classList.add("fadeout");setTimeout(()=>sp.remove(),320)}
+ $("app").classList.add("show");placePlay();showBubble(8000)}
+addEventListener("pointerdown",dismissSplash,{once:true});
+setTimeout(dismissSplash,2400);
 let playTop=null;
 function placePlay(){if(document.body.classList.contains("detail"))return;const topEl=$("top"),st=$("stage");
  const rulerBottom=topEl.offsetTop+ruler.offsetTop+ruler.offsetHeight;
@@ -419,7 +424,7 @@ function placePlay(){if(document.body.classList.contains("detail"))return;const 
  const y=Math.round(rulerBottom+(posterTop-rulerBottom)*.48); // play key nearer ruler, larger gap above poster
  if(playTop===null||Math.abs(y-playTop)>.5){playTop=y;$("playTri").style.top=y+"px"}
  $("playTri").classList.add("placed")}
-addEventListener("resize",()=>{render._rw=0;measurePosters();placePlay();if(document.body.classList.contains("detail"))detailGeometry()});addEventListener("orientationchange",()=>setTimeout(()=>{render._rw=0;placePlay()},60));
+addEventListener("resize",()=>{render._rw=0;render._bIdx=-1;measurePosters();placePlay();render();if(document.body.classList.contains("detail"))detailGeometry()});addEventListener("orientationchange",()=>setTimeout(()=>{render._rw=0;placePlay()},60));
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if($("splash"))placePlay()});
 // ---- advance-cached multi-day playlists: switch at Beijing midnight ----
 function applyDailyConfig(cfg){ // rebuild posters for the new day, no audio preloading
