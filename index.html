@@ -30,6 +30,9 @@ html{background:var(--bg);height:100lvh;min-height:100lvh}body{position:fixed;in
 #todayBtn{position:absolute;top:calc(14px + env(safe-area-inset-top));right:calc(16px + var(--safeR));padding:7px 10px;font-size:10px;letter-spacing:.22em;color:var(--fg);background:var(--surface2);border:1px solid var(--border);border-radius:999px;z-index:40;cursor:pointer;font-family:inherit;transition:opacity .5s}
 body.detail{--bg:#0d0b0a;--fg:#f2f2f2;--fg35:rgba(242,242,242,.35);--mut:rgba(242,242,242,.55);--surface2:rgba(242,242,242,.07);--border:rgba(242,242,242,.14);--row:rgba(242,242,242,.78);--ambBright:.62;--ambSat:1.45;--ambA:rgba(13,11,10,.08);--ambB:rgba(13,11,10,.42);--ambC:rgba(13,11,10,.78);--ambD:rgba(13,11,10,.74);--ambE:rgba(13,11,10,.16);--ambF:rgba(13,11,10,.24);--ambG:rgba(13,11,10,.86);background:#0d0b0a;color:#f2f2f2}
 body.detail #ambient{background:#0d0b0a}
+body:not(.detail){--bg:#0d0b0a;--fg:#f2f2f2;--fg35:rgba(242,242,242,.35);--mut:rgba(242,242,242,.55);--surface2:rgba(242,242,242,.07);--border:rgba(242,242,242,.14);--bubbleBg:rgba(28,28,30,.72);--bubbleBorder:rgba(255,255,255,.16);--tick:rgba(242,242,242,.9);--needle:rgba(255,255,255,.95);--needleGlow:rgba(255,255,255,.45);--row:rgba(242,242,242,.72);background:#0d0b0a;color:#f2f2f2}
+body:not(.detail) #ambient{background:#0d0b0a}
+body:not(.detail) #ambient .amb-layer,body:not(.detail) #ambient:after{display:none}
 body.detail #todayBtn{opacity:0;pointer-events:none}
 #todayPanel{position:fixed;inset:0;z-index:60;background:var(--bg);color:var(--fg);display:none;flex-direction:column;padding:calc(18px + env(safe-area-inset-top)) calc(20px + var(--safeR)) calc(18px + var(--safeB)) calc(20px + var(--safeL))}
 #todayPanel.open{display:flex}
@@ -49,14 +52,14 @@ body.detail #todayBtn{opacity:0;pointer-events:none}
 .todayRow a{font-size:11px;color:var(--mut);text-decoration:none;flex:none}
 #todayNote{font-size:11px;line-height:18px;color:var(--mut);margin-top:12px}
 #date{font-size:10px;letter-spacing:.32em;font-weight:500;text-align:center;color:var(--mut);text-transform:uppercase}
-#bubbleWrap{position:relative;height:58px;width:min(80vw,540px);margin:14px auto 0}#bubble{position:absolute;top:0;will-change:transform,opacity;left:0;transform:translate3d(-50%,0,0);white-space:nowrap;max-width:calc(100vw - 32px - var(--safeL) - var(--safeR));overflow:hidden;text-overflow:ellipsis;text-align:left;background:var(--bubbleBg);-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);border:1px solid var(--bubbleBorder);border-radius:14px;padding:9px 16px;box-shadow:0 10px 30px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.22);opacity:0;transition:opacity .6s}
-#bubble b{font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis}
-#bubble span{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;color:var(--mut);margin-top:2px}
+#bubbleWrap{position:relative;height:47px;width:min(80vw,540px);margin:10px auto 0}#bubble{position:absolute;top:0;will-change:transform,opacity;left:0;transform:translate3d(-50%,0,0);white-space:nowrap;max-width:calc(100vw - 32px - var(--safeL) - var(--safeR));overflow:hidden;text-overflow:ellipsis;text-align:left;background:var(--bubbleBg);-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);border:1px solid var(--bubbleBorder);border-radius:12px;padding:7px 12px;box-shadow:0 8px 24px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.22);opacity:0;transition:opacity .6s}
+#bubble b{font-size:13.5px;line-height:1.25;font-weight:700;overflow:hidden;text-overflow:ellipsis}
+#bubble span{display:block;font-size:11.5px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;color:var(--mut);margin-top:1px}
 #bubble.on{opacity:1}
-#ruler{position:relative;height:46px;width:min(80vw,540px);margin:16px auto 0;touch-action:none;cursor:pointer}
-#ticks{position:absolute;left:0;right:0;bottom:12px;height:34px;display:flex;align-items:flex-end;justify-content:space-between}
+#ruler{position:relative;height:50px;width:min(80vw,540px);margin:10px auto 0;touch-action:none;cursor:pointer}
+#ticks{position:absolute;left:0;right:0;bottom:12px;height:38px;display:flex;align-items:flex-end;justify-content:space-between}
 #ticks i{display:block;width:1px;flex:none;background:var(--tick);opacity:.22;transform-origin:bottom;will-change:transform,opacity}
-#needle{position:absolute;bottom:12px;left:0;width:2px;height:34px;background:var(--needle);box-shadow:0 0 10px var(--needleGlow);transform:translate3d(-1px,0,0);transform-origin:bottom;will-change:transform,opacity;z-index:2}
+#needle{position:absolute;bottom:12px;left:0;width:2px;height:38px;background:var(--needle);box-shadow:0 0 10px var(--needleGlow);transform:translate3d(-1px,0,0);transform-origin:bottom;will-change:transform,opacity;z-index:2}
 #needle:after{content:"";position:absolute;bottom:-11px;left:50%;transform:translateX(-50%);border:4px solid transparent;border-bottom-color:var(--fg)}
 #playTri{position:absolute;left:50%;top:300px;transform:translate(-50%,-50%);background:none;border:0;color:var(--fg);cursor:pointer;padding:10px;z-index:120;opacity:0;transition:opacity .5s;line-height:0}#playTri.placed{opacity:1}
 #stage{flex:1;position:relative;z-index:1;overflow:visible;touch-action:none;cursor:grab;transition:transform .6s}
@@ -69,19 +72,19 @@ body.detail .poster .cap{visibility:hidden}
    --ps, track top/padding/gap never change, so center x cannot wobble */
 body.detail .poster .glow{opacity:.5}
 body.detail .poster:not(.center) .glow{opacity:0}
-#track{position:absolute;top:calc(46% + 46px);left:0;display:flex;gap:calc(var(--ps)*.04);padding:0 calc(50% - var(--ps)/2);will-change:transform;backface-visibility:hidden}
+#track{position:absolute;top:calc(46% + 52px);left:0;display:flex;gap:calc(var(--ps)*.04);padding:0 calc(50% - var(--ps)/2);will-change:transform;backface-visibility:hidden}
 .poster{--fa:1;width:var(--ps);flex:none;text-align:center;position:relative;animation:float 5s ease-in-out infinite;will-change:transform;backface-visibility:hidden;transition:translate .55s ease,rotate .55s ease}
 .poster.center{animation:centerFloat 4.6s ease-in-out infinite}
 body.detail .poster.center{animation:detailFloat 5.2s ease-in-out infinite;rotate:0deg}
 @keyframes centerFloat{0%,100%{translate:0 -16px;rotate:-1deg}50%{translate:3px -4px;rotate:.8deg}}
 @keyframes detailFloat{0%,100%{translate:0 -7px;rotate:0deg}50%{translate:0 1px;rotate:0deg}}
 @keyframes float{0%,100%{translate:calc(var(--fa)*-3px) calc(var(--fa)*-14px);rotate:calc(var(--fa)*-1.5deg)}25%{translate:calc(var(--fa)*5px) calc(var(--fa)*-4px);rotate:calc(var(--fa)*.6deg)}50%{translate:calc(var(--fa)*3px) calc(var(--fa)*12px);rotate:calc(var(--fa)*1.4deg)}75%{translate:calc(var(--fa)*-5px) calc(var(--fa)*4px);rotate:calc(var(--fa)*-.5deg)}}
-.poster .glow{position:absolute;inset:4% 2%;width:96%;height:calc(var(--ps)*.92);object-fit:cover;filter:blur(34px) saturate(1.3);opacity:0;transition:opacity .55s;z-index:0;border-radius:12px}.poster.center .glow{opacity:.45}
+.poster .glow{position:absolute;inset:4% 2%;width:96%;height:calc(var(--ps)*.92);object-fit:cover;filter:blur(34px) saturate(1.3);opacity:0;transition:opacity .55s;z-index:0;border-radius:12px}.poster.center .glow{opacity:.10}
 .poster .cover{width:var(--ps);height:var(--ps);object-fit:cover;border-radius:6px;box-shadow:0 18px 44px rgba(0,0,0,.28),inset 0 0 60px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25);outline:1px solid rgba(255,255,255,.10);display:block;position:relative;z-index:1}
-.poster .cap{text-align:center;margin-top:16px;height:72px;overflow:hidden;opacity:0;transition:opacity .4s;position:relative;z-index:1}
-.poster .cap .t{font-size:20px;font-weight:900;letter-spacing:.02em}
-.poster .cap .a{font-size:14px;color:var(--mut);margin-top:4px}
-.poster .cap .tag{font-size:12.5px;color:var(--mut);margin-top:5px}
+.poster .cap{text-align:center;margin-top:10px;height:56px;overflow:hidden;opacity:0;transition:opacity .4s;position:relative;z-index:1}
+.poster .cap .t{font-size:17px;line-height:1.25;font-weight:900;letter-spacing:.02em}
+.poster .cap .a{font-size:12.5px;line-height:1.3;color:var(--mut);margin-top:2px}
+.poster .cap .tag{font-size:11px;line-height:1.3;color:var(--mut);margin-top:2px}
 .poster.center .cap{opacity:1}
 body:after{content:"";position:fixed;inset:-20lvh 0;background:var(--bg);z-index:-2;pointer-events:none}
 #ambient{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:var(--bg)}
@@ -189,7 +192,7 @@ const _normalizeSongs=cfg=>cfg.songs.map((s,i)=>({...s,
 let SONGS=_normalizeSongs(DAILY_CONFIG);
 const $=id=>document.getElementById(id);
 const track=$("track"),ruler=$("ruler"),needle=$("needle"),bubble=$("bubble");
-let idx=0,pos=0,vel=0,dragging=false,playing=false,bubbleTimer=null,waveAmp=.55,nowMode=true;
+let idx=0,pos=0,vel=0,dragging=false,playing=false,bubbleTimer=null,waveAmp=.78,nowMode=true;
 let lift=0,liftTarget=0,detailScale=1,detailScaleTarget=1,detailBlend=0,pressing=false,stretch=0,stretchVel=0; // rubber-band spacing (px per step from center) // transform-only detail transition
 let needlePos=0,needleTarget=null; // 49 ticks / 24h: tick i = i*30min, tick pos = i/2-0.5
 const nearestTickPos=p=>Math.max(-.5,Math.min(SONGS.length-.5,Math.round((p+.5)*2)/2-.5));
@@ -261,12 +264,12 @@ function render(){
  updateBubble();if(dragging){bubble.classList.add("on");clearTimeout(bubbleTimer)}
  const nowW=performance.now(),dtW=Math.min(50,Math.max(1,nowW-(render._t||nowW)));render._t=nowW;
  const speedW=Math.abs(pos-(render._p??pos));render._p=pos;
- const ampTarget=dragging?1:Math.max(.55,Math.min(1,.55+Math.abs(vel)*.28+speedW*3));
+ const ampTarget=dragging?1:Math.max(.78,Math.min(1,.78+Math.abs(vel)*.24+speedW*3));
  waveAmp+=(ampTarget-waveAmp)*(1-Math.exp(-dtW/(ampTarget>waveAmp?55:420)));
- needle.style.transform=`translate3d(${(bx-.75).toFixed(1)}px,0,0) scaleY(${(.88+.24*waveAmp).toFixed(3)})`;needle.style.opacity=(.75+.25*waveAmp).toFixed(3);
- const center=frac*(ticks.length-1),sigma=2.3;
- ticks.forEach((t,i)=>{const d=i-center;if(Math.abs(d)>9){if(t._far!==1){t._far=1;t._tt="";t.style.transform="scaleY(1)";t.style.opacity=.2}return}t._far=0;const boost=Math.exp(-(d*d)/(2*sigma*sigma)),base=+t.dataset.h;
-  const tt=`scaleY(${((base+boost*14*waveAmp)/base).toFixed(3)})`,to=(.2+boost*.8*waveAmp).toFixed(3);
+ needle.style.transform=`translate3d(${(bx-.75).toFixed(1)}px,0,0) scaleY(${(.90+.30*waveAmp).toFixed(3)})`;needle.style.opacity=(.82+.18*waveAmp).toFixed(3);
+ const center=frac*(ticks.length-1),sigma=2.8;
+ ticks.forEach((t,i)=>{const d=i-center;if(Math.abs(d)>9){if(t._far!==1){t._far=1;t._tt="";t.style.transform="scaleY(1)";t.style.opacity=.16}return}t._far=0;const boost=Math.exp(-(d*d)/(2*sigma*sigma)),base=+t.dataset.h;
+  const tt=`scaleY(${((base+boost*22*waveAmp)/base).toFixed(3)})`,to=(.16+boost*.84*waveAmp).toFixed(3);
   if(t._tt!==tt){t._tt=tt;t.style.transform=tt}if(t._to!==to){t._to=to;t.style.opacity=to}});
 }
 function go(i,announce){nowMode=false;needleTarget=Math.max(0,Math.min(SONGS.length-1,i));idx=Math.max(0,Math.min(SONGS.length-1,i));target=idx;if(announce)showBubble();
@@ -373,8 +376,8 @@ function detailGeometry(){ // poster fully below intro, gaps to intro + card
  detailScaleTarget=Math.max(.8,Math.min(1.3,(innerWidth*.78)/(ps*1.065),avail/(ps*1.065)));
  const half=ps*detailScaleTarget*1.065/2;
  const centerY=Math.max(introBottom+14+half,Math.min(cardTop-14-half,(introBottom+14+cardTop-14)/2));
- const baseCenterY=stageEl.getBoundingClientRect().top+stageEl.offsetHeight*.46+46-44; // track center - cap offset
- liftTarget=centerY-baseCenterY-44*(1-detailScaleTarget)} // scale origin is poster element center (incl. cap)
+ const baseCenterY=stageEl.getBoundingClientRect().top+stageEl.offsetHeight*.46+52-33; // track center - cap offset
+ liftTarget=centerY-baseCenterY-33*(1-detailScaleTarget)} // scale origin is poster element center (incl. cap)
 function enterDetail(){document.body.classList.remove("settling");document.body.classList.add("detail");
  $("intro").innerHTML=introHTML(SONGS[idx]);detailGeometry();updatePlayTri();placePlay();
  if(playing&&targetIdx!==idx)loadSong(idx)} // card always rebuilt for the centered poster
@@ -407,9 +410,9 @@ setTimeout(()=>{$("splashMid").classList.add("fadeout");$("tuning").classList.ad
 let playTop=null;
 function placePlay(){if(document.body.classList.contains("detail"))return;const topEl=$("top"),st=$("stage");
  const rulerBottom=topEl.offsetTop+ruler.offsetTop+ruler.offsetHeight;
- const posterH=posters[0].offsetHeight; // cover + fixed 72px cap, stable
- const posterTop=st.offsetTop+st.offsetHeight*.46+46-posterH/2;
- const y=Math.round((rulerBottom+posterTop)/2);
+ const posterH=posters[0].offsetHeight; // cover + fixed 66px cap block, stable
+ const posterTop=st.offsetTop+st.offsetHeight*.46+52-posterH/2;
+ const y=Math.round(rulerBottom+(posterTop-rulerBottom)*.48); // play key nearer ruler, larger gap above poster
  if(playTop===null||Math.abs(y-playTop)>.5){playTop=y;$("playTri").style.top=y+"px"}
  $("playTri").classList.add("placed")}
 addEventListener("resize",()=>{render._rw=0;measurePosters();placePlay();if(document.body.classList.contains("detail"))detailGeometry()});addEventListener("orientationchange",()=>setTimeout(()=>{render._rw=0;placePlay()},60));
