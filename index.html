@@ -30,8 +30,25 @@ html{background:var(--bg);height:100lvh;min-height:100lvh}body{position:fixed;in
 #app{position:fixed;left:0;right:0;top:0;height:100dvh;overflow:hidden;display:flex;flex-direction:column;opacity:0;transform:translateY(26px);transition:opacity .9s,transform .9s}
 #app.show{opacity:1;transform:none}
 #top{padding:var(--topPad) calc(16px + var(--safeR)) 0 calc(16px + var(--safeL));text-align:center;transition:opacity .35s;max-height:244px}
-#login{position:absolute;top:calc(16px + env(safe-area-inset-top));right:calc(18px + var(--safeR));padding:6px 2px;font-size:10px;letter-spacing:.15em;color:var(--mut);opacity:.55;text-decoration:none;z-index:30;transition:opacity .5s}
-body.detail #login{opacity:0;pointer-events:none}
+#todayBtn{position:absolute;top:calc(14px + env(safe-area-inset-top));right:calc(16px + var(--safeR));padding:7px 10px;font-size:10px;letter-spacing:.22em;color:var(--fg);background:var(--surface2);border:1px solid var(--border);border-radius:999px;z-index:40;cursor:pointer;font-family:inherit;transition:opacity .5s}
+body.detail #todayBtn{opacity:0;pointer-events:none}
+#todayPanel{position:fixed;inset:0;z-index:60;background:var(--bg);color:var(--fg);display:none;flex-direction:column;padding:calc(18px + env(safe-area-inset-top)) calc(20px + var(--safeR)) calc(18px + var(--safeB)) calc(20px + var(--safeL))}
+#todayPanel.open{display:flex}
+#todayPanel header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+#todayPanel h2{font-size:13px;letter-spacing:.28em;font-weight:600}
+#todayClose{background:none;border:1px solid var(--border);color:var(--fg);border-radius:999px;width:32px;height:32px;font-size:15px;cursor:pointer}
+#todayMeta{font-size:11px;color:var(--mut);margin-bottom:12px}
+#todayActions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+#todayActions button,#todayActions a{font-size:11px;letter-spacing:.08em;color:var(--fg);background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:8px 12px;cursor:pointer;text-decoration:none;font-family:inherit}
+#todayList{overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1}
+.todaySlot{font-size:10px;letter-spacing:.24em;color:var(--mut);margin:18px 0 6px;text-transform:uppercase}
+.todayRow{display:flex;gap:12px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--border)}
+.todayRow time{font-size:11px;color:var(--mut);width:64px;flex:none}
+.todayRow .tt{flex:1;min-width:0}
+.todayRow b{font-size:14px;font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.todayRow span{font-size:12px;color:var(--mut);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.todayRow a{font-size:11px;color:var(--mut);text-decoration:none;flex:none}
+#todayNote{font-size:11px;line-height:18px;color:var(--mut);margin-top:12px}
 #date{font-size:9px;letter-spacing:.22em;color:var(--mut);text-transform:uppercase}
 #bubbleWrap{position:relative;height:58px;width:min(80vw,540px);margin:20px auto 0}#bubble{position:absolute;top:0;will-change:transform,opacity;left:0;transform:translate3d(-50%,0,0);white-space:nowrap;max-width:calc(100vw - 32px - var(--safeL) - var(--safeR));overflow:hidden;text-overflow:ellipsis;text-align:left;background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:8px 16px;opacity:0;transition:opacity .6s}
 #bubble b{font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis}
@@ -82,7 +99,19 @@ body.playing #player{visibility:visible;opacity:1;transform:translate(-50%,0);po
  </div>
  <div class="splash-bot"><div id="usage">每天按北京时间八个时段更新推荐，推过的歌不再重复<br>滑动海报切歌，点海报播放，再点一下停止<br>拖动上方刻度尺调到一天里的某个时刻，双击回到现在<br>点海报上方的小三角，从这首开始随机连播</div></div>
 </div>
-<a id="login" href="https://open.spotify.com/" target="_blank" rel="noopener" title="登录一次后，同一设备浏览器会记住，不用重复登录；Premium 可听完整首">Spotify 登录</a>
+<button id="todayBtn" aria-label="今日歌单">TODAY</button>
+<div id="todayPanel" role="dialog" aria-label="今日电台歌单">
+ <header><h2>TODAY</h2><button id="todayClose" aria-label="关闭">×</button></header>
+ <div id="todayMeta"></div>
+ <div id="todayActions">
+  <button id="copyList">复制歌单</button>
+  <button id="dlTxt">导出 TXT</button>
+  <button id="dlM3u">导出 M3U</button>
+  <a href="https://open.spotify.com/" target="_blank" rel="noopener">Spotify 登录</a>
+ </div>
+ <div id="todayList"></div>
+ <div id="todayNote">导入其他软件：复制歌单后粘贴到 QQ音乐 / 网易云的导入歌单，或点每首歌右侧的搜索链接逐首添加；TXT / M3U 可导入支持本地歌单的播放器。</div>
+</div>
 <div id="app">
  <div id="top"><div id="date"></div><div id="bubbleWrap"><div id="bubble"></div></div>
   <div id="ruler"><div id="ticks"></div><div id="needle"></div></div></div>
@@ -310,4 +339,45 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if($("spl
 // init at Beijing now
 goNow(false);pos=target;needlePos=needleTarget;vel=0;placePlay();render();loop();
 setInterval(()=>{if(nowMode&&!dragging)goNow(false)},20000);
+
+// TODAY panel
+(function(){
+ const panel=$("todayPanel"),list=$("todayList");
+ const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+ const hourLabel=i=>fmt(i*60);
+ let built=false;
+ function build(){
+  if(built)return;built=true;
+  $("todayMeta").textContent=beijing().date+" · 21的再殺一個人 Radio · 24 首";
+  let html="",lastSlot="";
+  SONGS.forEach((s,i)=>{
+   if(s.slot!==lastSlot){lastSlot=s.slot;html+='<div class="todaySlot">'+esc(s.slotEn||s.slot)+'</div>'}
+   const q=encodeURIComponent(s.title+" "+s.artist);
+   html+='<div class="todayRow"><time>'+hourLabel(i)+'</time><div class="tt"><b>'+esc(s.title)+'</b><span>'+esc(s.artist)+(s.album?' · '+esc(s.album):'')+'</span></div>'
+    +'<a href="https://open.spotify.com/track/'+s.id+'" target="_blank" rel="noopener">Spotify</a>'
+    +'<a href="https://y.qq.com/n/ryqq/search?w='+q+'" target="_blank" rel="noopener">QQ音乐</a>'
+    +'<a href="https://music.163.com/#/search/m/?s='+q+'" target="_blank" rel="noopener">网易云</a></div>';
+  });
+  list.innerHTML=html;
+ }
+ const plain=()=>SONGS.map((s,i)=>hourLabel(i)+" "+s.title+" - "+s.artist+(s.album?" 《"+s.album+"》":"")).join("\n");
+ const withLinks=()=>SONGS.map((s,i)=>hourLabel(i)+" "+s.title+" - "+s.artist+(s.album?" 《"+s.album+"》":"")+"\nhttps://open.spotify.com/track/"+s.id).join("\n");
+ function download(name,text,type){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+ }
+ async function copyText(t,btn){
+  try{await navigator.clipboard.writeText(t)}
+  catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove()}
+  const old=btn.textContent;btn.textContent="已复制";setTimeout(()=>btn.textContent=old,1600);
+ }
+ $("todayBtn").onclick=()=>{build();panel.classList.add("open")};
+ $("todayClose").onclick=()=>panel.classList.remove("open");
+ panel.addEventListener("pointerdown",e=>e.stopPropagation());
+ $("copyList").onclick=e=>copyText(plain(),e.currentTarget);
+ $("dlTxt").onclick=()=>download("21-radio-today.txt","21的再殺一個人 Radio · "+beijing().date+"\n\n"+withLinks(),"text/plain;charset=utf-8");
+ $("dlM3u").onclick=()=>download("21-radio-today.m3u","#EXTM3U\n"+SONGS.map(s=>"#EXTINF:"+(s.dur||-1)+","+s.artist+" - "+s.title+"\nhttps://open.spotify.com/track/"+s.id).join("\n"),"audio/x-mpegurl;charset=utf-8");
+})();
 </script></body></html>
