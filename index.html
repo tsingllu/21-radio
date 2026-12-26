@@ -68,7 +68,10 @@ body.detail .poster .glow{opacity:.35}
 body.detail .poster:not(.center) .glow{opacity:0}
 #track{position:absolute;top:calc(46% + 46px);left:0;display:flex;gap:calc(var(--ps)*.04);padding:0 calc(50% - var(--ps)/2);will-change:transform;backface-visibility:hidden}
 .poster{--fa:1;width:var(--ps);flex:none;text-align:center;position:relative;animation:float 5s ease-in-out infinite;will-change:transform;backface-visibility:hidden;transition:translate .55s ease,rotate .55s ease}
-body.detail .poster.center{animation:none;translate:0 0;rotate:0deg}
+.poster.center{animation:centerFloat 4.6s ease-in-out infinite}
+body.detail .poster.center{animation:detailFloat 5.2s ease-in-out infinite;rotate:0deg}
+@keyframes centerFloat{0%,100%{translate:0 -16px;rotate:-1deg}50%{translate:3px -4px;rotate:.8deg}}
+@keyframes detailFloat{0%,100%{translate:0 -9px;rotate:0deg}50%{translate:0 2px;rotate:0deg}}
 @keyframes float{0%,100%{translate:calc(var(--fa)*-3px) calc(var(--fa)*-14px);rotate:calc(var(--fa)*-1.5deg)}25%{translate:calc(var(--fa)*5px) calc(var(--fa)*-4px);rotate:calc(var(--fa)*.6deg)}50%{translate:calc(var(--fa)*3px) calc(var(--fa)*12px);rotate:calc(var(--fa)*1.4deg)}75%{translate:calc(var(--fa)*-5px) calc(var(--fa)*4px);rotate:calc(var(--fa)*-.5deg)}}
 .poster .glow{position:absolute;inset:4% 2%;width:96%;height:calc(var(--ps)*.92);object-fit:cover;filter:blur(34px) saturate(1.3);opacity:0;transition:opacity .55s;z-index:0;border-radius:12px}.poster.center .glow{opacity:.45}
 .poster .cover{width:var(--ps);height:var(--ps);object-fit:cover;border-radius:6px;box-shadow:0 18px 44px rgba(0,0,0,.28),inset 0 0 60px rgba(0,0,0,.35);display:block;position:relative;z-index:1}
@@ -198,9 +201,9 @@ function updateDateLabel(){$("date").textContent=activeDateLabel()}
 updateDateLabel();
 const fmt=m=>{m=((Math.round(m)%1440)+1440)%1440;let h=Math.floor(m/60),ap=h<12?"AM":"PM";h=h%12||12;return h+":"+String(m%60).padStart(2,"0")+" "+ap};
 const centeredIdx=()=>Math.max(0,Math.min(SONGS.length-1,Math.round(pos)));
-const posMin=()=>nowMode&&!dragging&&Math.abs(pos-target)<.01?beijing().mins:centeredIdx()*60;
+const posMin=()=>Math.max(0,Math.min(1439,Math.round((needlePos+0.5)*60))); // needle x -> exact minute, every frame
 let bubbleKey="";
-function updateBubble(){if(dragging||Math.abs(pos-target)>=.01)idx=centeredIdx();const s=SONGS[idx],key=fmt(posMin())+"|"+idx;
+function updateBubble(){idx=Math.max(0,Math.min(SONGS.length-1,Math.floor(needlePos+0.5)));const s=SONGS[idx],key=fmt(posMin())+"|"+idx;
  if(key!==bubbleKey){bubbleKey=key;bubble.innerHTML="<b>"+fmt(posMin())+" · "+s.title+"</b><span>"+s.artist+"</span>"}}
 function showBubble(ms=2600){updateBubble();
  bubble.classList.add("on");clearTimeout(bubbleTimer);bubbleTimer=setTimeout(()=>bubble.classList.remove("on"),ms)}
@@ -214,9 +217,9 @@ function render(){
   if(d>3.2){if(!p._far){p._far=1;p.style.visibility="hidden"}return}
   if(p._far){p._far=0;p.style.visibility=""}
   const near=Math.max(0,1-d),ns=near*near*(3-2*near);
-  const sc=(Math.max(.74,1-.12*Math.pow(d,.85))+.045*ns*ns)*detailScale;
+  const sc=(Math.max(.74,1-.12*Math.pow(d,.85))+.065*ns*ns)*detailScale; // center enlarged
   const base=+p.dataset.rot||0,rot=base,off=+p.dataset.off||0;
-  const ts=`translate3d(${(rel*stretch).toFixed(1)}px,${(off*.3*(1-ns)-7*ns+d*10).toFixed(1)}px,0) rotate(${(base*(1-ns)+lean*(0.35+near*.65)).toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+  const ts=`translate3d(${(rel*stretch).toFixed(1)}px,${(off*.3*(1-ns)-13*ns+d*10).toFixed(1)}px,0) rotate(${(base*(1-ns)+lean*(0.35+near*.65)).toFixed(2)}deg) scale(${sc.toFixed(3)})`;
   if(p._ts!==ts){p._ts=ts;p.style.transform=ts}
   let opN=Math.max(.32,1-d*.3);
   if(detailBlend>0)opN*=1-detailBlend*Math.max(0,Math.min(1,(d-.5)/.15)); // detail: no side posters
@@ -290,7 +293,7 @@ ruler.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==
 ruler.addEventListener("pointermove",e=>{if(rDrag)rulerTo(e)});
 ruler.addEventListener("pointerup",()=>{rDrag=false;dragging=false;target=Math.round(Math.max(0,Math.min(SONGS.length-1,pos)));needleTarget=target;idx=target;showBubble();if(playing)loadSong(idx)});
 ruler.addEventListener("pointercancel",()=>{rDrag=false;dragging=false;target=Math.round(Math.max(0,Math.min(SONGS.length-1,pos)));needleTarget=target;idx=target;showBubble();if(playing)loadSong(idx)});
-function goNow(announce){const m=beijing().mins,exactPos=m/1440*SONGS.length-0.5;nowMode=true;needleTarget=nearestTickPos(exactPos);idx=Math.min(SONGS.length-1,Math.floor(m/1440*SONGS.length));target=idx;if(announce)showBubble(8000);if(playing)loadSong(idx)}
+function goNow(announce){const m=beijing().mins,exactPos=m/1440*SONGS.length-0.5;nowMode=true;needleTarget=exactPos;idx=Math.min(SONGS.length-1,Math.floor(m/1440*SONGS.length));target=idx;if(announce)showBubble(8000);if(playing)loadSong(idx)}
 ruler.addEventListener("dblclick",()=>goNow(true));
 function introHTML(s){const dur=s.dur?` · ${Math.floor(Math.round(s.dur)/60)}:${String(Math.round(s.dur)%60).padStart(2,"0")}`:"";
  return `<div class="slot">${s.slotEn}${dur}</div><h2>${s.title}</h2><div class="ar">${s.artist}</div><div class="row"><span class="lab">STYLE</span>${s.style}</div><div class="row"><span class="lab">WHY</span>${s.why}</div>${s.album?`<div class="row"><span class="lab">ALBUM</span>${s.album}</div>`:""}`}
