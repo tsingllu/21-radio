@@ -26,7 +26,7 @@ html{background:var(--bg);height:100lvh;min-height:100lvh}body{position:fixed;in
 .fadeout{opacity:0!important;pointer-events:none}
 #app{position:fixed;left:0;right:0;top:0;height:100dvh;overflow:hidden;display:flex;flex-direction:column;opacity:0;transform:translateY(26px);transition:opacity .45s,transform .45s}
 #app.show{opacity:1;transform:none}
-#top{padding:var(--topPad) calc(16px + var(--safeR)) 0 calc(16px + var(--safeL));text-align:center;transition:opacity .35s;max-height:244px}
+#top{padding:var(--topPad) calc(16px + var(--safeR)) 0 calc(16px + var(--safeL));text-align:center;transition:opacity .35s;max-height:244px;transform:translateY(18px)}
 #todayBtn{position:absolute;top:calc(14px + env(safe-area-inset-top));right:calc(16px + var(--safeR));padding:7px 10px;font-size:10px;letter-spacing:.22em;color:var(--fg);background:var(--surface2);border:1px solid var(--border);border-radius:999px;z-index:40;cursor:pointer;font-family:inherit;transition:opacity .5s}
 body.detail #todayBtn{opacity:0;pointer-events:none}
 #todayPanel{position:fixed;inset:0;z-index:60;background:var(--bg);color:var(--fg);display:none;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) calc(20px + var(--safeR)) calc(18px + var(--safeB)) calc(20px + var(--safeL))}
@@ -421,7 +421,7 @@ function placePlay(){if(document.body.classList.contains("detail"))return;const 
  const rulerBottom=topEl.offsetTop+ruler.offsetTop+ruler.offsetHeight;
  const posterH=posters[0].offsetHeight; // cover + fixed 66px cap block, stable
  const posterTop=st.offsetTop+st.offsetHeight*.46+52-posterH/2;
- const y=Math.round(rulerBottom+(posterTop-rulerBottom)*.48); // play key nearer ruler, larger gap above poster
+ const y=Math.round(rulerBottom+(posterTop-rulerBottom)*.48)+18; // play key moves down with ruler/date/bubble (+18px), nearer ruler
  if(playTop===null||Math.abs(y-playTop)>.5){playTop=y;$("playTri").style.top=y+"px"}
  $("playTri").classList.add("placed")}
 addEventListener("resize",()=>{render._rw=0;render._bIdx=-1;measurePosters();placePlay();render();if(document.body.classList.contains("detail"))detailGeometry()});addEventListener("orientationchange",()=>setTimeout(()=>{render._rw=0;placePlay()},60));
