@@ -30,7 +30,7 @@ body.playing #login{opacity:0;pointer-events:none}
 #bubble b{font-size:14px;font-weight:700}
 #bubble span{display:block;font-size:13px;color:var(--mut);margin-top:2px}
 #bubble.on{opacity:1}
-#ruler{position:relative;height:40px;width:min(80vw,540px);margin:20px auto 0;touch-action:none;cursor:pointer}
+#ruler{position:relative;height:40px;width:min(80vw,540px);margin:12px auto 0;touch-action:none;cursor:pointer}
 #ticks{position:absolute;left:0;right:0;bottom:10px;height:30px;display:flex;align-items:flex-end;justify-content:space-between}
 #ticks i{display:block;width:1px;flex:none;background:var(--fg);opacity:.25;transform-origin:bottom;will-change:transform,opacity}
 #needle{position:absolute;bottom:10px;width:1.5px;height:29px;background:var(--fg);transform:translateX(-.75px);transform-origin:bottom;will-change:transform,opacity;z-index:2}
@@ -100,20 +100,23 @@ const SONGS=Object.values(POOL).flatMap(list=>{const n=list.length,start=((DAY*3
  why:(WHY_EN[s.slot]||["For this hour"])[i%3],album:s.album||""}));
 const $=id=>document.getElementById(id);
 const track=$("track"),ruler=$("ruler"),needle=$("needle"),bubble=$("bubble");
-let idx=0,pos=0,vel=0,dragging=false,playing=false,controller=null,bubbleTimer=null,waveAmp=.55;
+let idx=0,pos=0,vel=0,dragging=false,playing=false,controller=null,bubbleTimer=null,waveAmp=.55,nowMode=true;
 SONGS.forEach((s,i)=>{const d=document.createElement("div");d.className="poster";
  const off=((i*47)%97)-48,rot=((i*29)%9)-4;d.dataset.rot=rot;d.dataset.off=off;d.style.animationDuration=(3.6+(i%7)*.55)+"s";d.style.animationDelay=(-(i%11)*.71)+"s";d.innerHTML=`<img class="glow" src="${s.cover}" alt=""><img class="cover" src="${s.cover}" alt="" style="transform:translateY(${off*.5}px) rotate(${rot*1.3}deg)"><div class="cap"><div class="t">${s.title}</div><div class="a">${s.artist}</div><div class="tag">${s.why}</div></div>`;
  d.onclick=()=>{if(Math.abs(moved)<6){if(i===idx)togglePlay();else go(i,true)}};track.appendChild(d)});
 const posters=[...track.children];
-for(let i=0;i<97;i++){const t=document.createElement("i");const h=i%12===0?11:i%6===0?9:i%2===0?7:5.5;t.dataset.h=h;t.style.height=h+"px";$("ticks").appendChild(t)}
+for(let i=0;i<49;i++){const t=document.createElement("i");const h=i%12===0?11:i%6===0?9:i%2===0?7:5.5;t.dataset.h=h;t.style.height=h+"px";$("ticks").appendChild(t)}
 const ticks=[...$("ticks").children];
 for(let i=0;i<33;i++){const t=document.createElement("i");t.style.height=(i%4===0?19:12)+"px";t.style.animationDelay=(i*0.05)+"s";$("mini").appendChild(t)}
 function beijing(){const p=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Shanghai",hour12:false,month:"short",day:"numeric",hour:"numeric",minute:"numeric"}).formatToParts(new Date());
  const g=k=>p.find(x=>x.type===k).value;return{date:g("month")+" "+g("day"),mins:(+g("hour")%24)*60+(+g("minute"))}}
 $("date").textContent=beijing().date;
 const fmt=m=>{m=((Math.round(m)%1440)+1440)%1440;let h=Math.floor(m/60),ap=h<12?"AM":"PM";h=h%12||12;return h+":"+String(m%60).padStart(2,"0")+" "+ap};
-const songMin=i=>(i+0.5)/SONGS.length*1440;
-function showBubble(ms=2600){const s=SONGS[idx];bubble.innerHTML="<b>"+fmt(songMin(idx))+" · "+s.title+"</b><span>"+s.artist+"</span>";
+const posMin=()=>Math.max(0,Math.min(1439,(pos+0.5)/SONGS.length*1440));
+let bubbleKey="";
+function updateBubble(){const s=SONGS[idx],key=fmt(posMin())+"|"+idx;
+ if(key!==bubbleKey){bubbleKey=key;bubble.innerHTML="<b>"+fmt(posMin())+" · "+s.title+"</b><span>"+s.artist+"</span>"}}
+function showBubble(ms=2600){updateBubble();
  bubble.classList.add("on");clearTimeout(bubbleTimer);bubbleTimer=setTimeout(()=>bubble.classList.remove("on"),ms)}
 function render(){
  const ps=posters[0].offsetWidth,w=ps*1.04;
@@ -125,17 +128,18 @@ function render(){
   p.style.opacity=Math.max(.32,1-d*.3);p.style.zIndex=String(100-Math.round(d*10));p.classList.toggle("center",d<.5)});
  const frac=Math.max(0,Math.min(1,(pos+0.5)/SONGS.length));needle.style.left=(frac*100)+"%";
  const bw=bubble.offsetWidth||180,wrapW=ruler.offsetWidth;bubble.style.left=Math.max(bw/2,Math.min(wrapW-bw/2,frac*wrapW))+"px";
+ updateBubble();if(dragging){bubble.classList.add("on");clearTimeout(bubbleTimer)}
  const nowW=performance.now(),dtW=Math.min(50,Math.max(1,nowW-(render._t||nowW)));render._t=nowW;
  const speedW=Math.abs(pos-(render._p??pos));render._p=pos;
  const ampTarget=dragging?1:Math.max(.55,Math.min(1,.55+Math.abs(vel)*2.2+speedW*3));
  waveAmp+=(ampTarget-waveAmp)*(1-Math.exp(-dtW/(ampTarget>waveAmp?55:420)));
  needle.style.transform=`translateX(-.75px) scaleY(${(.88+.24*waveAmp).toFixed(3)})`;needle.style.opacity=(.75+.25*waveAmp).toFixed(3);
- const center=frac*(ticks.length-1),sigma=5.5;
+ const center=frac*(ticks.length-1),sigma=2.3;
  ticks.forEach((t,i)=>{const d=i-center,boost=Math.exp(-(d*d)/(2*sigma*sigma)),base=+t.dataset.h;
-  t.style.transform=`scaleY(${((base+boost*17*waveAmp)/base).toFixed(3)})`;
+  t.style.transform=`scaleY(${((base+boost*16*waveAmp)/base).toFixed(3)})`;
   t.style.opacity=(.2+boost*.8*waveAmp).toFixed(3)});
 }
-function go(i,announce){idx=Math.max(0,Math.min(SONGS.length-1,i));target=idx;if(announce)showBubble();
+function go(i,announce){nowMode=false;idx=Math.max(0,Math.min(SONGS.length-1,i));target=idx;if(announce)showBubble();
  if(playing)loadSong(idx)}
 let target=0;
 let lastFrame=performance.now();
@@ -148,7 +152,7 @@ function loop(now){const dt=Math.min(32,now-lastFrame||16);lastFrame=now;
  render();requestAnimationFrame(loop)}
 let startX=0,startPos=0,moved=0,lastX=0,lastT=0;
 const stage=$("stage");
-stage.addEventListener("pointerdown",e=>{dragging=true;moved=0;startX=lastX=e.clientX;startPos=pos;vel=0;stage.setPointerCapture(e.pointerId)});
+stage.addEventListener("pointerdown",e=>{nowMode=false;dragging=true;moved=0;startX=lastX=e.clientX;startPos=pos;vel=0;stage.setPointerCapture(e.pointerId)});
 const rubber=v=>{const hi=SONGS.length-1;
  if(v<0)return -0.62*(1-Math.exp(v/0.62));
  if(v>hi)return hi+0.62*(1-Math.exp(-(v-hi)/0.62));return v};
@@ -166,10 +170,11 @@ let rDrag=false;
 function rulerTo(e){const r=ruler.getBoundingClientRect();const f=Math.max(0,Math.min(.999,(e.clientX-r.left)/r.width));
  const np=f*SONGS.length-0.5;vel=vel*.6+(np-pos)*.4;pos=np;const ni=Math.floor(f*SONGS.length);
  if(ni!==idx){idx=ni;showBubble();if(playing)$("intro").innerHTML=introHTML(SONGS[idx])}render()}
-ruler.addEventListener("pointerdown",e=>{rDrag=true;dragging=true;ruler.setPointerCapture(e.pointerId);rulerTo(e)});
+ruler.addEventListener("pointerdown",e=>{nowMode=false;rDrag=true;dragging=true;ruler.setPointerCapture(e.pointerId);rulerTo(e)});
 ruler.addEventListener("pointermove",e=>{if(rDrag)rulerTo(e)});
 ruler.addEventListener("pointerup",()=>{rDrag=false;dragging=false;target=idx;showBubble();if(playing)loadSong(idx)});
-ruler.addEventListener("dblclick",()=>{const m=beijing().mins;go(Math.floor(m/1440*SONGS.length),true)});
+function goNow(announce){const m=beijing().mins;nowMode=true;idx=Math.min(SONGS.length-1,Math.floor(m/1440*SONGS.length));target=m/1440*SONGS.length-0.5;if(announce)showBubble(8000)}
+ruler.addEventListener("dblclick",()=>goNow(true));
 function introHTML(s){const dur=s.dur?` · ${Math.floor(s.dur/60)}:${String(Math.round(s.dur%60)).padStart(2,"0")}`:"";
  return `<div class="slot">${s.slotEn}${dur}</div><h2>${s.title}</h2><div class="ar">${s.artist}</div><div class="row"><span class="lab">STYLE</span>${s.style}</div><div class="row"><span class="lab">WHY</span>${s.why}</div>${s.album?`<div class="row"><span class="lab">ALBUM</span>${s.album}</div>`:""}`}
 function loadSong(i){const s=SONGS[i];$("intro").innerHTML=introHTML(s);
@@ -193,7 +198,6 @@ function placePlay(){const r=ruler.getBoundingClientRect(),st=$("stage").getBoun
  const posterTop=st.top+st.height*.46-ps/2;$("playTri").style.top=((r.bottom+posterTop)/2)+"px"}
 addEventListener("resize",placePlay);
 // init at Beijing now
-idx=Math.floor(beijing().mins/1440*SONGS.length);pos=target=idx;render();loop();
-setInterval(()=>{if(!playing&&!dragging&&Math.abs(target-idx)<.01){const m=beijing().mins;
- const ni=Math.floor(m/1440*SONGS.length);if(ni!==idx)go(ni,false)}},60000);
+goNow(false);pos=target;vel=0;render();loop();
+setInterval(()=>{if(nowMode&&!dragging)goNow(false)},20000);
 </script></body></html>
