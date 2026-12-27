@@ -485,10 +485,22 @@ setInterval(()=>{checkDailyRollover();if(nowMode&&!dragging)goNow(false)},20000)
  $("dlTxt").onclick=()=>download("21-radio-"+beijing().key+".txt","21的再殺一個人 Radio · "+activeDateLabel()+"\n"+(DAILY_CONFIG.themeNote||"今日主题：再殺一個人")+"\nSpotify 歌单："+(DAILY_CONFIG.spotifyPlaylist||"")+"\n\n"+withLinks(),"text/plain;charset=utf-8");
  $("dlM3u").onclick=()=>download("21-radio-"+beijing().key+".m3u","#EXTM3U\n"+SONGS.map(s=>"#EXTINF:"+(s.dur||-1)+","+s.artist+" - "+s.title+"\nhttps://open.spotify.com/track/"+s.id).join("\n"),"audio/x-mpegurl;charset=utf-8");
 })();
-</script><script data-goatcounter="https://21radio.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</script><script>
+(function(){
+ var base='https://21radio.goatcounter.com/count';
+ function send(path,title,event){
+  try{
+   var q='?p='+encodeURIComponent(path)+'&t='+encodeURIComponent(title||document.title)+'&r='+encodeURIComponent(document.referrer||'')+'&s='+screen.width+(event?'&e=true':'')+'&rnd='+Math.random();
+   var i=new Image();i.src=base+q;
+  }catch(e){}
+ }
+ window.__radioCount=send;
+ send(location.pathname,document.title,false);
+})();
+</script>
 <script>
 (function(){
- function ev(path,title){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:path,title:title||path,event:true})}catch(e){}}
+ function ev(path,title){try{if(window.__radioCount)window.__radioCount(path,title,true)}catch(e){}}
  document.addEventListener('click',function(e){
   var t=e.target;
   if(t.closest('#todayBtn'))return ev('click-today-playlist',"Today's Playlist");
