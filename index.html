@@ -485,4 +485,20 @@ setInterval(()=>{checkDailyRollover();if(nowMode&&!dragging)goNow(false)},20000)
  $("dlTxt").onclick=()=>download("21-radio-"+beijing().key+".txt","21的再殺一個人 Radio · "+activeDateLabel()+"\n"+(DAILY_CONFIG.themeNote||"今日主题：再殺一個人")+"\nSpotify 歌单："+(DAILY_CONFIG.spotifyPlaylist||"")+"\n\n"+withLinks(),"text/plain;charset=utf-8");
  $("dlM3u").onclick=()=>download("21-radio-"+beijing().key+".m3u","#EXTM3U\n"+SONGS.map(s=>"#EXTINF:"+(s.dur||-1)+","+s.artist+" - "+s.title+"\nhttps://open.spotify.com/track/"+s.id).join("\n"),"audio/x-mpegurl;charset=utf-8");
 })();
-</script></body></html>
+</script><script data-goatcounter="https://21radio.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+(function(){
+ function ev(path,title){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:path,title:title||path,event:true})}catch(e){}}
+ document.addEventListener('click',function(e){
+  var t=e.target;
+  if(t.closest('#todayBtn'))return ev('click-today-playlist',"Today's Playlist");
+  if(t.closest('#copyList'))return ev('click-copy-list','复制歌单');
+  if(t.closest('#dlTxt'))return ev('click-export-txt','导出 TXT');
+  if(t.closest('#dlM3u'))return ev('click-export-m3u','导出 M3U');
+  if(t.closest('#todaySpotify'))return ev('click-spotify-playlist','Spotify 歌单');
+  var poster=t.closest('.poster');
+  if(poster){var cap=poster.querySelector('.cap .t');var name=cap?cap.textContent.trim():'';ev('click-poster'+(name?'-'+name:''),'点海报 '+(name||''));}
+ },true);
+})();
+</script>
+</body></html>
